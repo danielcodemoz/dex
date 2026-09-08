@@ -60,31 +60,5 @@
       "tooltip": "Dex",
       "menuOnLeftClick": false
     }
-  },
-  "plugins": {
-    "dialog": {
-      "all": true,
-      "open": true,
-      "save": true
-    },
-    "fs": {
-      "scope": ["$HOME/**", "$DESKTOP/**", "$DOWNLOAD/**", "$DOCUMENT/**", "$PICTURE/**"]
-    },
-    "globalShortcut": {
-      "all": true
-    },
-    "notification": {
-      "all": true
-    },
-    "os": {
-      "all": true
-    },
-    "shell": {
-      "open": true,
-      "scope": []
-    },
-    "store": {
-      "all": true
-    }
   }
 }
