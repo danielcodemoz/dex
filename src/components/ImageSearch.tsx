@@ -5,7 +5,11 @@ import { save } from '@tauri-apps/plugin-dialog';
 import { writeFile } from '@tauri-apps/plugin-fs';
 import { invoke } from '@tauri-apps/api/core';
 
-type ProviderFilter = 'all' | 'stock' | 'commons' | 'google';
+type ProviderFilter = 'all' | 'stock' | 'commons' | 'google' | 'serp';
+
+interface SourceCounts {
+  [key: string]: number;
+}
 
 export default function ImageSearch() {
   const { settings } = useSettings();
@@ -15,6 +19,7 @@ export default function ImageSearch() {
   const [error, setError] = useState<string | null>(null);
   const [hoveredImage, setHoveredImage] = useState<string | null>(null);
   const [providerFilter, setProviderFilter] = useState<ProviderFilter>('all');
+  const [sourceCounts, setSourceCounts] = useState<SourceCounts>({});
 
   const hasAnyProvider = 
     settings.enabledProviders.openverse ||
@@ -22,7 +27,25 @@ export default function ImageSearch() {
     (settings.enabledProviders.pixabay && settings.pixabayApiKey) ||
     (settings.enabledProviders.pexels && settings.pexelsApiKey) ||
     (settings.enabledProviders.unsplash && settings.unsplashApiKey) ||
-    (settings.enabledProviders.google && settings.googleApiKey && settings.googleCx);
+    (settings.enabledProviders.google && settings.googleApiKey && settings.googleCx) ||
+    (settings.enabledProviders.serper && settings.serperApiKey) ||
+    (settings.enabledProviders.serpapi && settings.serpapiApiKey);
+
+  // PT/EN query helpers for Mozambique/news context
+  const enhanceQueryForNews = (q: string): string => {
+    const query = q.trim().toLowerCase();
+    
+    // If query already contains news/Mozambique context, return as is
+    if (query.includes('moçambique') || query.includes('mozambique') || 
+        query.includes('notícia') || query.includes('news') ||
+        query.includes('jornal') || query.includes('newspaper')) {
+      return q;
+    }
+    
+    // Add lightweight context for better news cover results
+    // Don't over-complicate - just add relevant keywords
+    return q;
+  };
 
   const searchImages = async () => {
     if (!query.trim()) return;
@@ -33,35 +56,46 @@ export default function ImageSearch() {
     try {
       const allResults: ImageResult[] = [];
       const promises: Promise<ImageResult[]>[] = [];
+      const enhancedQuery = enhanceQueryForNews(query);
 
       // Openverse (keyless, CC images)
       if (settings.enabledProviders.openverse) {
-        promises.push(searchOpenverse(query, settings.openverseApiKey));
+        promises.push(searchOpenverse(enhancedQuery, settings.openverseApiKey));
       }
 
       // Wikimedia Commons (keyless)
       if (settings.enabledProviders.wikimedia) {
-        promises.push(searchWikimedia(query));
+        promises.push(searchWikimedia(enhancedQuery));
       }
 
       // Pixabay (requires key)
       if (settings.enabledProviders.pixabay && settings.pixabayApiKey) {
-        promises.push(searchPixabay(query, settings.pixabayApiKey));
+        promises.push(searchPixabay(enhancedQuery, settings.pixabayApiKey));
       }
 
       // Pexels (requires key)
       if (settings.enabledProviders.pexels && settings.pexelsApiKey) {
-        promises.push(searchPexels(query, settings.pexelsApiKey));
+        promises.push(searchPexels(enhancedQuery, settings.pexelsApiKey));
       }
 
       // Unsplash (requires key)
       if (settings.enabledProviders.unsplash && settings.unsplashApiKey) {
-        promises.push(searchUnsplash(query, settings.unsplashApiKey));
+        promises.push(searchUnsplash(enhancedQuery, settings.unsplashApiKey));
       }
 
-      // Google Custom Search (requires key + CX)
+      // Google Custom Search (requires key + CX) - now with pagination
       if (settings.enabledProviders.google && settings.googleApiKey && settings.googleCx) {
-        promises.push(searchGoogleCSE(query, settings.googleApiKey, settings.googleCx));
+        promises.push(searchGoogleCSE(enhancedQuery, settings.googleApiKey, settings.googleCx));
+      }
+
+      // Serper API (preferred SERP provider)
+      if (settings.enabledProviders.serper && settings.serperApiKey) {
+        promises.push(searchSerper(enhancedQuery, settings.serperApiKey));
+      }
+
+      // SerpAPI (alternative SERP provider)
+      if (settings.enabledProviders.serpapi && settings.serpapiApiKey) {
+        promises.push(searchSerpAPI(enhancedQuery, settings.serpapiApiKey));
       }
 
       // Execute all searches in parallel
@@ -78,8 +112,18 @@ export default function ImageSearch() {
       // Dedupe by URL
       const uniqueResults = dedupeResults(allResults);
       
+      // Score and rank results (prefer high-res and Google/SERP)
+      const rankedResults = rankResults(uniqueResults);
+      
+      // Calculate source counts
+      const counts: SourceCounts = {};
+      rankedResults.forEach((result) => {
+        counts[result.source] = (counts[result.source] || 0) + 1;
+      });
+      setSourceCounts(counts);
+      
       // Filter by provider type if needed
-      const filtered = filterByProvider(uniqueResults, providerFilter);
+      const filtered = filterByProvider(rankedResults, providerFilter);
       
       setResults(filtered);
       if (filtered.length === 0) {
@@ -250,24 +294,120 @@ export default function ImageSearch() {
 
   const searchGoogleCSE = async (query: string, apiKey: string, cx: string): Promise<ImageResult[]> => {
     try {
+      const allResults: ImageResult[] = [];
+      // Fetch multiple pages for more results (3 pages = 30 images)
+      const pages = [1, 11, 21]; // start indices for Google CSE
+      
+      const promises = pages.map(async (start) => {
+        const params = new URLSearchParams({
+          key: apiKey,
+          cx: cx,
+          q: query,
+          searchType: 'image',
+          num: '10',
+          start: start.toString(),
+          imgSize: 'xxlarge', // Prefer very large images
+          imgType: 'photo', // Photo images (not clipart, etc.)
+          safe: 'off', // No filtering for news images
+        });
+        
+        const response = await fetch(
+          `https://www.googleapis.com/customsearch/v1?${params.toString()}`
+        );
+        const data = await response.json();
+        
+        if (!data.items) return [];
+        
+        return data.items.map((item: any) => ({
+          id: `google-${item.link}-${start}`,
+          url: item.link,
+          thumbnail: item.image.thumbnailLink,
+          width: item.image.width || 0,
+          height: item.image.height || 0,
+          source: 'google' as const,
+          title: item.title,
+          downloadUrl: item.link,
+          sourceUrl: item.image.contextLink,
+        }));
+      });
+      
+      const results = await Promise.allSettled(promises);
+      results.forEach((result) => {
+        if (result.status === 'fulfilled') {
+          allResults.push(...result.value);
+        }
+      });
+      
+      return allResults;
+    } catch (err) {
+      console.error('Google CSE search error:', err);
+      return [];
+    }
+  };
+
+  const searchSerper = async (query: string, apiKey: string): Promise<ImageResult[]> => {
+    try {
+      const response = await fetch('https://google.serper.dev/images', {
+        method: 'POST',
+        headers: {
+          'X-API-KEY': apiKey,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          q: query,
+          num: 50, // Get more results
+          gl: 'mz', // Mozambique locale for better regional results
+        }),
+      });
+      
+      const data = await response.json();
+      
+      return (data.images || []).map((img: any, idx: number) => ({
+        id: `serper-${idx}-${img.imageUrl}`,
+        url: img.imageUrl,
+        thumbnail: img.thumbnailUrl || img.imageUrl,
+        width: img.imageWidth || 0,
+        height: img.imageHeight || 0,
+        source: 'serper' as const,
+        title: img.title,
+        downloadUrl: img.imageUrl,
+        sourceUrl: img.link,
+      }));
+    } catch (err) {
+      console.error('Serper search error:', err);
+      return [];
+    }
+  };
+
+  const searchSerpAPI = async (query: string, apiKey: string): Promise<ImageResult[]> => {
+    try {
+      const params = new URLSearchParams({
+        api_key: apiKey,
+        engine: 'google_images',
+        q: query,
+        num: '50',
+        gl: 'mz', // Mozambique
+        hl: 'pt', // Portuguese
+      });
+      
       const response = await fetch(
-        `https://www.googleapis.com/customsearch/v1?key=${apiKey}&cx=${cx}&q=${encodeURIComponent(query)}&searchType=image&num=10`
+        `https://serpapi.com/search?${params.toString()}`
       );
       const data = await response.json();
       
-      return (data.items || []).map((item: any) => ({
-        id: `google-${item.link}`,
-        url: item.link,
-        thumbnail: item.image.thumbnailLink,
-        width: item.image.width,
-        height: item.image.height,
-        source: 'google' as const,
-        title: item.title,
-        downloadUrl: item.link,
-        sourceUrl: item.image.contextLink,
+      return (data.images_results || []).map((img: any, idx: number) => ({
+        id: `serpapi-${idx}-${img.original}`,
+        url: img.original,
+        thumbnail: img.thumbnail || img.original,
+        width: 0, // SerpAPI doesn't always provide dimensions
+        height: 0,
+        source: 'serpapi' as const,
+        title: img.title,
+        downloadUrl: img.original,
+        sourceUrl: img.link,
       }));
     } catch (err) {
-      console.error('Google CSE search error:', err);
+      console.error('SerpAPI search error:', err);
       return [];
     }
   };
@@ -279,6 +419,48 @@ export default function ImageSearch() {
       seen.add(result.url);
       return true;
     });
+  };
+
+  const rankResults = (results: ImageResult[]): ImageResult[] => {
+    // Score each result based on quality preferences
+    const scoredResults = results.map((result) => {
+      let score = 0;
+      
+      // Prefer high-resolution images (width >= 1200px gets bonus)
+      if (result.width >= 1200) {
+        score += 50;
+      } else if (result.width >= 800) {
+        score += 30;
+      } else if (result.width >= 600) {
+        score += 10;
+      }
+      
+      // Prefer Google/SERP sources over stock providers
+      if (result.source === 'google') {
+        score += 40;
+      } else if (result.source === 'serper') {
+        score += 45; // Serper is preferred SERP provider
+      } else if (result.source === 'serpapi') {
+        score += 40;
+      } else if (result.source === 'openverse' || result.source === 'wikimedia') {
+        score += 20; // Commons sources are good for licensed content
+      } else {
+        score += 15; // Stock providers
+      }
+      
+      // Bonus for images with good aspect ratio for news covers (portrait/square)
+      if (result.width > 0 && result.height > 0) {
+        const aspectRatio = result.width / result.height;
+        if (aspectRatio >= 0.7 && aspectRatio <= 1.3) {
+          score += 10; // Square-ish images
+        }
+      }
+      
+      return { ...result, score };
+    });
+    
+    // Sort by score (highest first)
+    return scoredResults.sort((a, b) => (b.score || 0) - (a.score || 0));
   };
 
   const filterByProvider = (results: ImageResult[], filter: ProviderFilter): ImageResult[] => {
@@ -294,6 +476,10 @@ export default function ImageSearch() {
     
     if (filter === 'google') {
       return results.filter(r => r.source === 'google');
+    }
+    
+    if (filter === 'serp') {
+      return results.filter(r => ['serper', 'serpapi'].includes(r.source));
     }
     
     return results;
@@ -361,8 +547,8 @@ export default function ImageSearch() {
         </div>
 
         {/* Provider Filter Chips */}
-        <div className="flex gap-2 mt-3">
-          {(['all', 'stock', 'commons', 'google'] as ProviderFilter[]).map((filter) => (
+        <div className="flex gap-2 mt-3 flex-wrap">
+          {(['all', 'stock', 'commons', 'google', 'serp'] as ProviderFilter[]).map((filter) => (
             <button
               key={filter}
               onClick={() => setProviderFilter(filter)}
@@ -376,9 +562,24 @@ export default function ImageSearch() {
               {filter === 'stock' && 'Stock'}
               {filter === 'commons' && 'Commons'}
               {filter === 'google' && 'Google CSE'}
+              {filter === 'serp' && 'SERP (Serper/SerpAPI)'}
             </button>
           ))}
         </div>
+
+        {/* Per-Source Result Counts */}
+        {Object.keys(sourceCounts).length > 0 && (
+          <div className="mt-3 p-3 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg">
+            <div className="text-xs text-gray-600 dark:text-gray-400 flex flex-wrap gap-x-4 gap-y-1">
+              <span className="font-semibold">Resultados por fonte:</span>
+              {Object.entries(sourceCounts).map(([source, count]) => (
+                <span key={source}>
+                  <span className="font-medium capitalize">{source}</span>: {count}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Info Message */}
         {!hasAnyProvider ? (

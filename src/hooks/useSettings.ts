@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Store } from '@tauri-apps/plugin-store';
 import { Settings } from '../types';
 
-const store = new Store('settings.json');
+let storeInstance: Store | null = null;
 
 const defaultSettings: Settings = {
   hotkey: 'Ctrl+Alt+Space',
@@ -14,6 +14,8 @@ const defaultSettings: Settings = {
     pexels: true,
     unsplash: true,
     google: true,
+    serper: true,
+    serpapi: true,
   },
 };
 
@@ -23,7 +25,10 @@ export function useSettings() {
   useEffect(() => {
     // Load settings from store
     const loadSettings = async () => {
-      const saved = await store.get<Settings>('settings');
+      if (!storeInstance) {
+        storeInstance = await Store.load('settings.json');
+      }
+      const saved = await storeInstance.get<Settings>('settings');
       if (saved) {
         setSettingsState({ 
           ...defaultSettings, 
@@ -41,8 +46,11 @@ export function useSettings() {
   const updateSettings = async (updates: Partial<Settings>) => {
     const newSettings = { ...settings, ...updates };
     setSettingsState(newSettings);
-    await store.set('settings', newSettings);
-    await store.save();
+    if (!storeInstance) {
+      storeInstance = await Store.load('settings.json');
+    }
+    await storeInstance.set('settings', newSettings);
+    await storeInstance.save();
   };
 
   return { settings, updateSettings };

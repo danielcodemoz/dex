@@ -4,7 +4,7 @@ export interface ImageResult {
   thumbnail: string;
   width: number;
   height: number;
-  source: 'openverse' | 'wikimedia' | 'pixabay' | 'pexels' | 'unsplash' | 'google';
+  source: 'openverse' | 'wikimedia' | 'pixabay' | 'pexels' | 'unsplash' | 'google' | 'serper' | 'serpapi';
   title?: string;
   photographer?: string;
   photographerUrl?: string;
@@ -12,6 +12,7 @@ export interface ImageResult {
   license?: string;
   attribution?: string;
   sourceUrl?: string;
+  score?: number;
 }
 
 export interface Settings {
@@ -25,6 +26,8 @@ export interface Settings {
     pexels: boolean;
     unsplash: boolean;
     google: boolean;
+    serper: boolean;
+    serpapi: boolean;
   };
   openverseApiKey?: string; // Optional, works without
   pixabayApiKey?: string;
@@ -32,6 +35,8 @@ export interface Settings {
   unsplashApiKey?: string;
   googleApiKey?: string;
   googleCx?: string;
+  serperApiKey?: string;
+  serpapiApiKey?: string;
   // AI
   openaiBaseUrl?: string;
   openaiApiKey?: string;
