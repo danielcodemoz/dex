@@ -3,7 +3,7 @@ import { Store } from '@tauri-apps/plugin-store';
 
 type Theme = 'light' | 'dark';
 
-const store = new Store('settings.json');
+let storeInstance: Store | null = null;
 
 export function useTheme() {
   const [theme, setThemeState] = useState<Theme>('dark');
@@ -11,7 +11,10 @@ export function useTheme() {
   useEffect(() => {
     // Load theme from store
     const loadTheme = async () => {
-      const savedTheme = await store.get<Theme>('theme');
+      if (!storeInstance) {
+        storeInstance = await Store.load('settings.json');
+      }
+      const savedTheme = await storeInstance.get<Theme>('theme');
       if (savedTheme) {
         setThemeState(savedTheme);
       }
@@ -21,8 +24,11 @@ export function useTheme() {
 
   const setTheme = async (newTheme: Theme) => {
     setThemeState(newTheme);
-    await store.set('theme', newTheme);
-    await store.save();
+    if (!storeInstance) {
+      storeInstance = await Store.load('settings.json');
+    }
+    await storeInstance.set('theme', newTheme);
+    await storeInstance.save();
   };
 
   const toggleTheme = async () => {
