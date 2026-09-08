@@ -14,6 +14,8 @@ const defaultSettings: Settings = {
     pexels: true,
     unsplash: true,
     google: true,
+    serper: true,
+    serpapi: true,
   },
 };
 
