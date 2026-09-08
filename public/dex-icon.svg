@@ -1,6 +1,15 @@
 <svg width="128" height="128" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <!-- Purple squircle background -->
-  <path d="M0 32C0 14.3269 14.3269 0 32 0H96C113.673 0 128 14.3269 128 32V96C128 113.673 113.673 128 96 128H32C14.3269 128 0 113.673 0 96V32Z" fill="#8B5CF6"/>
-  <!-- Letter D -->
-  <path d="M34 32H54C72.7777 32 88 47.2223 88 66C88 84.7777 72.7777 100 54 100H34V32ZM46 44V88H54C66.1503 88 76 78.1503 76 66C76 53.8497 66.1503 44 54 44H46Z" fill="white"/>
+  <defs>
+    <linearGradient id="bgGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#4338ca;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#7c3aed;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <!-- Rounded square background with gradient -->
+  <rect width="128" height="128" rx="28" fill="url(#bgGradient)"/>
+  <!-- Stylized letter D -->
+  <path d="M36 32H60C80.9868 32 98 49.0132 98 70C98 90.9868 80.9868 108 60 108H36V32ZM50 46V94H60C73.2548 94 84 83.2548 84 70C84 56.7452 73.2548 46 60 46H50Z" fill="white"/>
+  <!-- Cyan accent spark on top right of D -->
+  <circle cx="78" cy="52" r="6" fill="#06b6d4" opacity="0.9"/>
+  <circle cx="78" cy="52" r="3" fill="#67e8f9"/>
 </svg>

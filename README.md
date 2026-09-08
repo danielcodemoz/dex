@@ -60,9 +60,10 @@ Configurado para gerar dois artefatos:
 
 ### Pré-requisitos
 
-1. **Rust** (toolchain stable)
+1. **Rust** (1.85+ / stable)
    - Instalar: https://rustup.rs/
    - Confirmar: `rustc --version`
+   - Este repo inclui `rust-toolchain.toml` (`stable`)
 
 2. **Node.js** (v18+)
    - Instalar: https://nodejs.org/
@@ -92,18 +93,43 @@ npm run tauri:dev
 
 A aplicação abrirá com hot-reload ativado.
 
-### Build de Produção
+### Build de Produção (Windows)
+
+Na pasta do projeto (`C:\wamp64\www\dex`):
 
 ```bash
-# Criar build de produção
-npm run tauri:build
+npx tauri build
+npm run dist:windows
 ```
 
-Artefatos gerados em `src-tauri/target/release/bundle/`:
-- **nsis/**: Instalador NSIS (.exe)
-- **msi/**: Instalador MSI (.msi)
+(`npm run tauri:build` corre os dois passos.)
 
-Ambos podem ser distribuídos para instalação ou uso portátil.
+**Outputs of `npx tauri build`:**
+
+| Artefacto | Caminho |
+|---|---|
+| Binário portátil (exe cru) | `src-tauri\target\release\dex.exe` |
+| Instalador NSIS (Setup) | `src-tauri\target\release\bundle\nsis\Dex_0.1.0_x64-setup.exe` (nome exacto pode incluir versão/arch) |
+| Instalador MSI | `src-tauri\target\release\bundle\msi\Dex_0.1.0_x64_en-US.msi` |
+| Frontend web (intermédio) | `dist\` (Vite; usado pelo bundler) |
+
+Copiar os executáveis para `dist\` (portátil + setup):
+
+```bash
+npm run dist:windows
+```
+
+Isto cria:
+- `dist\Dex-0.1.0-portable.exe` — cópia de `dex.exe` (sem instalador; precisa WebView2 no Windows)
+- `dist\<NSIS setup>.exe` — instalador NSIS
+
+O **portátil** não é um “NSIS portable installer”; é o binário release. Corre directamente. O **setup** instala atalhos e desinstalador.
+
+**Importante (Tauri 2):** `src-tauri/tauri.conf.json` **não** pode ter um bloco `plugins: { dialog: { ... }, ... }`. Isso causa o crash:
+
+`PluginInitialization("dialog", "invalid type: map, expected unit")`
+
+Permissões ficam só em `src-tauri/capabilities/default.json`.
 
 ---
 
@@ -338,9 +364,16 @@ dex/
 ## 📝 Desenvolvimento
 
 ### Gerar novos ícones
-Se modificar `public/dex-icon.svg`:
+Logo fonte (1024×1024): `C:\Users\User\.grokbot\dex-logo-1024.png`
+
 ```bash
-npm run tauri icon public/dex-icon.svg
+npx tauri icon C:\Users\User\.grokbot\dex-logo-1024.png
+```
+
+Ou, se só tiver o SVG:
+
+```bash
+npx tauri icon public/dex-icon.svg
 ```
 
 ### Variáveis de Ambiente
@@ -354,6 +387,11 @@ cp .env.example .env
 ---
 
 ## 🐛 Problemas Comuns
+
+### Crash ao abrir: `PluginInitialization("dialog", "invalid type: map, expected unit")`
+**Causa:** bloco `plugins` em `tauri.conf.json` (Tauri 2 espera `unit` / vazio; mapas de permissões são inválidos).
+
+**Solução:** não há chave `plugins` em `tauri.conf.json`. Permissões mínimas em `src-tauri/capabilities/default.json`. Recompilar com `npx tauri build`.
 
 ### "Hotkey conflict" ao iniciar
 **Solução:** Outro app usa `Ctrl+Alt+Space`. Altere nas configurações.

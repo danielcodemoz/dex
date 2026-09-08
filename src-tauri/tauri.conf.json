@@ -20,25 +20,20 @@
       "icons/icon.ico"
     ],
     "windows": {
-      "certificateThumbprint": null,
       "digestAlgorithm": "sha256",
-      "timestampUrl": "",
       "wix": {
         "language": "pt-PT"
       },
       "nsis": {
         "installerIcon": "icons/icon.ico",
-        "installMode": "perUser",
-        "languages": ["PortugueseBR"],
-        "displayLanguageSelector": false,
-        "license": null,
-        "template": null
+        "installMode": "currentUser"
       }
     }
   },
   "app": {
     "windows": [
       {
+        "label": "main",
         "title": "Dex",
         "width": 1000,
         "height": 700,
@@ -47,8 +42,7 @@
         "decorations": true,
         "center": true,
         "transparent": false,
-        "skipTaskbar": false,
-        "theme": "dark"
+        "skipTaskbar": false
       }
     ],
     "security": {
@@ -59,32 +53,6 @@
       "iconPath": "icons/icon.ico",
       "tooltip": "Dex",
       "menuOnLeftClick": false
-    }
-  },
-  "plugins": {
-    "dialog": {
-      "all": true,
-      "open": true,
-      "save": true
-    },
-    "fs": {
-      "scope": ["$HOME/**", "$DESKTOP/**", "$DOWNLOAD/**", "$DOCUMENT/**", "$PICTURE/**"]
-    },
-    "globalShortcut": {
-      "all": true
-    },
-    "notification": {
-      "all": true
-    },
-    "os": {
-      "all": true
-    },
-    "shell": {
-      "open": true,
-      "scope": []
-    },
-    "store": {
-      "all": true
     }
   }
 }

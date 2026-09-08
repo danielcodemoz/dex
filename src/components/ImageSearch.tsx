@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useSettings } from '../hooks/useSettings';
 import { ImageResult } from '../types';
 import { save } from '@tauri-apps/plugin-dialog';
-import { writeFile } from '@tauri-apps/plugin-fs';
 import { invoke } from '@tauri-apps/api/core';
 
 type ProviderFilter = 'all' | 'stock' | 'commons' | 'google';
@@ -323,8 +322,8 @@ export default function ImageSearch() {
         const response = await fetch(image.downloadUrl || image.url);
         const blob = await response.blob();
         const arrayBuffer = await blob.arrayBuffer();
-        const uint8Array = new Uint8Array(arrayBuffer);
-        await writeFile(filePath, uint8Array);
+        const contents = Array.from(new Uint8Array(arrayBuffer));
+        await invoke("save_file_bytes", { path: filePath, contents });
       }
     } catch (err) {
       console.error('Failed to save image:', err);

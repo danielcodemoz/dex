@@ -6,6 +6,7 @@ authors = ["Daniel Codemoz"]
 license = ""
 repository = ""
 edition = "2021"
+rust-version = "1.85"
 
 [lib]
 name = "dex_lib"

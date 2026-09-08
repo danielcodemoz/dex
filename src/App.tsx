@@ -13,7 +13,7 @@ function App() {
   const [activeTab, setActiveTab] = useState<Tab>('images');
   const [hotkeyConflict, setHotkeyConflict] = useState<string | null>(null);
   const { theme } = useTheme();
-  const { settings, updateSettings } = useSettings();
+  const { settings } = useSettings();
 
   useEffect(() => {
     // Apply theme to document

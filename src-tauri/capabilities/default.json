@@ -1,0 +1,17 @@
+{
+  "identifier": "default",
+  "description": "Default permissions for the Dex main window",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "core:window:default",
+    "core:tray:default",
+    "dialog:default",
+    "fs:default",
+    "global-shortcut:default",
+    "notification:default",
+    "os:default",
+    "shell:allow-open",
+    "store:default"
+  ]
+}

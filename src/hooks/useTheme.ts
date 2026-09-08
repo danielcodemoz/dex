@@ -1,32 +1,37 @@
-import { useState, useEffect } from 'react';
-import { Store } from '@tauri-apps/plugin-store';
+import { useState, useEffect } from "react";
+import { appStore } from "../lib/store";
 
-type Theme = 'light' | 'dark';
-
-const store = new Store('settings.json');
+type Theme = "light" | "dark";
 
 export function useTheme() {
-  const [theme, setThemeState] = useState<Theme>('dark');
+  const [theme, setThemeState] = useState<Theme>("dark");
 
   useEffect(() => {
-    // Load theme from store
     const loadTheme = async () => {
-      const savedTheme = await store.get<Theme>('theme');
-      if (savedTheme) {
-        setThemeState(savedTheme);
+      try {
+        const savedTheme = await appStore.get<Theme>("theme");
+        if (savedTheme === "light" || savedTheme === "dark") {
+          setThemeState(savedTheme);
+        }
+      } catch (error) {
+        console.error("Failed to load theme:", error);
       }
     };
-    loadTheme();
+    void loadTheme();
   }, []);
 
   const setTheme = async (newTheme: Theme) => {
     setThemeState(newTheme);
-    await store.set('theme', newTheme);
-    await store.save();
+    try {
+      await appStore.set("theme", newTheme);
+      await appStore.save();
+    } catch (error) {
+      console.error("Failed to save theme:", error);
+    }
   };
 
   const toggleTheme = async () => {
-    const newTheme = theme === 'dark' ? 'light' : 'dark';
+    const newTheme = theme === "dark" ? "light" : "dark";
     await setTheme(newTheme);
   };
 
