@@ -22,7 +22,7 @@ function translate(){
   all('[data-pt-label]').forEach(el=>el.setAttribute('aria-label',tr(el.dataset.ptLabel,el.dataset.enLabel)));
   $('.support').setAttribute('aria-label',$('.support span').textContent);
   $('#lang').textContent=root.lang.toUpperCase();
-  if ($('.screen')) $('.screen img').alt='Dex · '+$('.choices [aria-pressed=true]').textContent;
+  if ($('button.screen:not([hidden])')) $('.screen img').alt='Dex · '+$('.choices [aria-pressed=true]').textContent;
   document.dispatchEvent(new Event('dex-language'));
 }
 translate();
@@ -47,9 +47,76 @@ document.addEventListener('keydown',event=>{
     $('#menu').focus();
   }
 });
-if ($('.screen')) {
+if ($('button.screen')) {
   const shots=all('[data-screen]'), image=$('.screen img'), viewer=$('#viewer');
+  const still=$('button.screen'), player=$('#player'), video=$('#tourVideo');
+  const play=$('#toggleTour'), seek=$('#seekTour'), full=$('#fullTour');
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  let visible=false, paused=reduced.matches, blocked=false;
+  const clock=t=>'0:'+String(Math.floor(t)).padStart(2,'0');
+  const chapters=[
+    [0,'Início','Home'],[1.32,'Cálculo','Calculator'],[4.65,'Conversão','Conversion'],
+    [8.85,'Histórico','Clipboard'],[11.35,'Snippets','Snippets'],[14.55,'Imagens','Images'],
+    [21.63,'Tema','Theme'],[24.95,'Início','Home']
+  ];
+  function controls(){
+    const t=video.currentTime;
+    const chapter=chapters.filter(c=>t>=c[0]).pop();
+    $('#chapter').textContent=tr(chapter[1],chapter[2]);
+    $('#timeTour').textContent=clock(t);
+    if(video.duration && Number.isFinite(video.duration)){
+      seek.value=Math.round(1000*t/video.duration);
+      seek.setAttribute('aria-valuetext',clock(t)+' / '+clock(video.duration));
+    }
+    play.title=video.paused?tr('Reproduzir vídeo','Play video'):tr('Pausar vídeo','Pause video');
+    play.setAttribute('aria-label',play.title);
+    play.querySelector('path').setAttribute('d',video.paused?'M6 4v16l13-8Z':'M5 4h5v16H5zM14 4h5v16h-5z');
+    full.title=document.fullscreenElement?tr('Sair do ecrã inteiro','Exit full screen'):tr('Ecrã inteiro','Full screen');
+    full.setAttribute('aria-label',full.title);
+  }
+  function sync(){
+    const shown=!player.hidden && !document.hidden && !document.querySelector('dialog[open]') &&
+      (visible || document.fullscreenElement===player || video.webkitDisplayingFullscreen);
+    const run=shown&&!paused&&!blocked;
+    video.autoplay=run;
+    if(!run)video.pause();
+    else {
+      if(!video.hasAttribute('src'))video.src=video.dataset.src;
+      if(video.paused)video.play().catch(error=>{
+        if(error.name==='NotAllowedError')blocked=true;
+        controls();
+      });
+    }
+    controls();
+  }
+  video.muted=true;
+  play.onclick=video.onclick=()=>{paused=!video.paused;blocked=false;sync()};
+  seek.oninput=()=>{
+    if(!video.hasAttribute('src')){
+      video.preload='metadata';
+      video.src=video.dataset.src;
+      const fraction=Number(seek.value)/1000;
+      video.addEventListener('loadedmetadata',()=>{video.currentTime=video.duration*fraction},{once:true});
+    } else if(Number.isFinite(video.duration))video.currentTime=video.duration*Number(seek.value)/1000;
+  };
+  full.hidden=!player.requestFullscreen&&!video.webkitEnterFullscreen;
+  full.onclick=async()=>{
+    if(document.fullscreenElement)await document.exitFullscreen();
+    else if(player.requestFullscreen)await player.requestFullscreen();
+    else video.webkitEnterFullscreen();
+  };
+  for(const event of ['loadedmetadata','timeupdate','pause','play'])video.addEventListener(event,controls);
+  document.addEventListener('visibilitychange',sync);
+  document.addEventListener('fullscreenchange',sync);
+  reduced.addEventListener('change',()=>{paused=reduced.matches;sync()});
+  const modalObserver=new MutationObserver(sync);
+  for(const modal of all('dialog'))modalObserver.observe(modal,{attributes:true,attributeFilter:['open']});
+  new IntersectionObserver(([entry])=>{
+    visible=entry.isIntersecting;
+    sync();
+  }).observe(player);
   const captions={
+    tour:['Calcula, converte medidas e recupera texto copiado. Vê como pesquisar imagens com exemplos de Maputo.','Calculate, convert units and find images of Maputo. Demo in Portuguese with sample results.'],
     home:['Encontra comandos, recupera texto copiado e abre os teus snippets num só lugar.','Find commands, retrieve copied text and open your snippets in one place.'],
     images:['Pesquisa imagens em várias fontes e consulta a licença de cada fotografia.','Search across sources and check the licence for each photo.'],
     ai:['Traduz ou reescreve um texto sem sair da janela do Dex.','Translate or rewrite text without leaving the Dex window.'],
@@ -63,6 +130,11 @@ if ($('.screen')) {
     shots.forEach(el=>el.setAttribute('aria-pressed',el===button));
     $('.count b').textContent=String(current+1).padStart(2,'0');
     $('#caption').textContent=tr(...captions[id]);
+    if(id==='tour' && video.error)video.load();
+    player.hidden=id!=='tour';
+    still.hidden=!player.hidden;
+    sync();
+    if(!player.hidden)return;
     image.alt=$('.window-title').textContent='Dex · '+button.textContent;
     const path=new URL('shot-'+id+'.png',image.src).href;
     if(image.src!==path)image.src=path;
@@ -80,13 +152,19 @@ if ($('.screen')) {
     shots[current].focus();
   };
   document.addEventListener('dex-language',()=>select(current));
+  video.addEventListener('error',()=>{
+    if(!player.hidden){
+      select(1);
+      $('#caption').textContent=tr('Vídeo indisponível. Explora as capturas do Dex.','Video unavailable. Explore the Dex screenshots.');
+    }
+  });
   select(0);
   function zoom(on){
     $('#zoom').setAttribute('aria-pressed',on);
     $('.pan').classList.toggle('zoomed',on);
     $('.pan').scrollTo(0,0);
   }
-  $('.screen').onclick=()=>{
+  $('button.screen').onclick=()=>{
     const img=$('#viewer img');
     img.src=image.src;
     img.alt=$('#shotTitle').textContent=image.alt;

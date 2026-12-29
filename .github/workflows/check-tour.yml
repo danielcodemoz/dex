@@ -1,0 +1,30 @@
+name: Check Dex gallery
+on:
+  pull_request:
+    paths: ['site/**', 'scripts/check-tour.cjs', '.github/workflows/check-tour.yml']
+  push:
+    branches: [main]
+    paths: ['site/assets/dex-tour.mp4']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  edge:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node --check site/assets/dex.js
+      - run: npm install --prefix scripts/check --no-save playwright-core@1.56.1 serve-handler@6.1.6
+      - name: Check playback, screenshots and controls
+        run: node scripts/check-tour.cjs
+        env:
+          LIVE: ${{ github.event_name != 'pull_request' }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dex-gallery
+          path: gallery-*.jpg
+          retention-days: 3

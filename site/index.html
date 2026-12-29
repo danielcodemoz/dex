@@ -6,8 +6,8 @@
   <title>Dex · Três teclas. Um atalho.</title>
   <meta name="description" content="Dex para Windows. Pesquisa imagens, traduz textos e faz cálculos com Ctrl + Alt + Space. Gratuito e de código aberto.">
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./assets/dex.css?v=3">
-  <script src="./assets/dex.js?v=3" defer></script>
+  <link rel="stylesheet" href="./assets/dex.css?v=4">
+  <script src="./assets/dex.js?v=4" defer></script>
   <script src="./assets/demo.js?v=3" defer></script>
 </head>
 <body>
@@ -101,18 +101,29 @@
   <div class="intro-shot">
     <h2><span data-en="Inside Dex">Por dentro do Dex</span></h2>
     <p id="caption" aria-live="polite"></p>
-    <div class="choices"><button data-screen="home" aria-pressed="true"><span data-en="Home">Início</span></button>
+    <div class="choices"><button data-screen="tour" aria-pressed="true"><svg aria-hidden="true" width="10" height="12" viewBox="0 0 10 12"><path fill="currentColor" d="M1 1v10l8-5z"/></svg><span data-en="Demo">Demonstração</span></button>
+<button data-screen="home" aria-pressed="false"><span data-en="Home">Início</span></button>
 <button data-screen="images" aria-pressed="false"><span data-en="Images">Imagens</span></button>
 <button data-screen="ai" aria-pressed="false"><span data-en="AI">IA</span></button>
 <button data-screen="calc" aria-pressed="false"><span data-en="Calculator">Cálculo</span></button>
 <button data-screen="settings" aria-pressed="false"><span data-en="Settings">Definições</span></button></div>
     <div class="browse">
-      <button data-move="-1" data-pt-label="Captura anterior" data-en-label="Previous screenshot"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
-      <span class="count"><b>01</b> / 05</span>
-      <button data-move="1" data-pt-label="Captura seguinte" data-en-label="Next screenshot"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+      <button data-move="-1" data-pt-label="Anterior" data-en-label="Previous"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+      <span class="count"><b>01</b> / 06</span>
+      <button data-move="1" data-pt-label="Seguinte" data-en-label="Next"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
     </div>
   </div>
-  <button class="screen" data-pt-label="Ampliar captura" data-en-label="Enlarge screenshot">
+  <div class="screen player" id="player">
+    <div class="chrome">
+      <button id="toggleTour" aria-label="Reproduzir"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4v16l13-8Z"/></svg></button>
+      <span id="chapter">Dex</span>
+      <input id="seekTour" type="range" min="0" max="1000" value="0" data-pt-label="Posição do vídeo" data-en-label="Video position">
+      <span id="timeTour">0:00</span>
+      <button id="fullTour" aria-label="Ecrã inteiro"><svg class="i expand" aria-hidden="true" viewBox="0 0 24 24"><path d="M14 3h7v7M3 14v7h7M21 3l-7 7M3 21l7-7"/></svg></button>
+    </div>
+    <video id="tourVideo" autoplay muted loop playsinline preload="none" data-src="./assets/dex-tour.mp4" poster="./assets/shot-home.png" width="1280" height="800" aria-describedby="caption" data-pt-label="Demonstração do Dex" data-en-label="Dex walkthrough in Portuguese"></video>
+  </div>
+  <button class="screen" hidden data-pt-label="Ampliar captura" data-en-label="Enlarge screenshot">
     <span class="chrome"><span class="lights"></span><span class="window-title">Dex</span><svg aria-hidden="true" class="i expand" viewBox="0 0 24 24"><path d="M14 3h7v7M3 14v7h7M21 3l-7 7M3 21l7-7"/></svg></span>
     <img loading="lazy" src="./assets/shot-home.png" alt="Dex" width="2880" height="1800">
   </button>
