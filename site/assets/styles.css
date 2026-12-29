@@ -78,6 +78,8 @@ h1, h2, h3 { font-family: Syne, sans-serif; letter-spacing: -.04em; margin: 0 0 
 h1 { font-size: clamp(42px, 7vw, 76px); line-height: .95; }
 .lead { color: var(--muted); font-size: 18px; line-height: 1.6; max-width: 46ch; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.download-meta { margin: 12px 0 0; color: var(--muted); font-size: 14px; }
+.download-meta a { color: var(--cyan); }
 
 .orb {
   position: relative;
