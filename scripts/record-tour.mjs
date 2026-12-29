@@ -15,7 +15,7 @@ const origin='http://127.0.0.1:4173';
 const W=960,H=600, frames=[],points=[],taps=[];
 const samples=['bridge','station','bay'].map((id,i)=>({
   id, title:['Ponte de Maputo','Estação de Maputo','Baía de Maputo'][i],
-  url:origin+'/examples/'+id+'.webp',creator:'DanielPro',license:'Exemplo',width:900,height:900
+  url:origin+'/examples/'+id+'.webp',creator:'DanielPro',license:'Exemplo',attribution:'Imagens de demonstração · DanielPro',width:720,height:720
 }));
 try {
   const page=await browser.newPage({viewport:{width:W,height:H},deviceScaleFactor:2});
