@@ -2,12 +2,13 @@
 // Additional capture-only dependencies are pinned in record-tour.yml.
 import { chromium } from 'playwright';
 import { preview } from 'vite';
-import { createCanvas, loadImage } from '@napi-rs/canvas';
+import graphics from './recorder/node_modules/@napi-rs/canvas/index.js';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { readFileSync,writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 
+const { createCanvas, loadImage }=graphics;
 const server = await preview({ preview:{host:'127.0.0.1',port:4173,strictPort:true} });
 const browser=await chromium.launch({channel:'msedge'});
 const origin='http://127.0.0.1:4173';
@@ -127,7 +128,7 @@ function interpolate(track,t){
   return a.slice(1).map((x,j)=>x+(b[j+1]-x)*u);
 }
 const out='site/assets/dex-tour.mp4';
-const ff=spawn('node_modules/@ffmpeg-installer/win32-x64/ffmpeg.exe',[
+const ff=spawn('scripts/recorder/node_modules/@ffmpeg-installer/win32-x64/ffmpeg.exe',[
   '-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgba','-s','1280x800','-r','30','-i','pipe:0',
   '-an','-c:v','libx264','-preset','fast','-crf','18','-pix_fmt','yuv420p','-movflags','+faststart',out
 ],{stdio:['pipe','inherit','inherit']});

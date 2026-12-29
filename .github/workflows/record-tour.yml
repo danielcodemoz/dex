@@ -17,8 +17,8 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
-      - run: npm install --no-save --package-lock=false @napi-rs/canvas@0.1.80 @ffmpeg-installer/win32-x64@4.1.0
-      - run: npm exec vite build
+      - run: npm install --prefix scripts/recorder --no-save @napi-rs/canvas@0.1.80 @ffmpeg-installer/win32-x64@4.1.0
+      - run: npx vite build
       - run: node scripts/record-tour.mjs
       - shell: bash
         run: |
