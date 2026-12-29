@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Funcionalidades · Dex</title>
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Outfit:wght@400;500;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../assets/styles.css" />
+  </head>
+  <body>
+    <header class="nav">
+      <div class="wrap nav-inner">
+        <a class="brand" href="../"><img src="../assets/favicon.svg" alt="" /> Dex</a>
+        <nav class="nav-links">
+          <a href="./" data-i18n="navFeatures">Funcionalidades</a>
+          <a href="../codigo/" data-i18n="navOss">Código</a>
+        </nav>
+        <div class="tools">
+          <button class="chip" data-lang-toggle>EN</button>
+          <button class="chip" data-theme-toggle data-i18n="themeLight">Claro</button>
+          <a class="chip btn-support" href="https://danielpro.dev/#apoiar" data-i18n="support">Apoiar</a>
+        </div>
+      </div>
+    </header>
+    <main class="wrap page-hero">
+      <div class="kicker">Dex</div>
+      <h1 data-i18n="featuresTitle">Tudo o que o Dex faz, à vista.</h1>
+      <p class="lead" data-i18n="featuresLead">Cada bloco abaixo corresponde a uma capacidade real da aplicação.</p>
+      <div class="grid-2" style="margin:32px 0 64px">
+        <article class="card reveal in">
+          <h3 data-i18n="f2t">Imagens legais</h3>
+          <p data-i18n="featImages">A pesquisa corre em paralelo nos seis bancos oficiais. O filtro Commons / Stock / Google CSE actualiza a grelha sem nova ida à rede. A selecção abre um lightbox com copiar, guardar e atribuição.</p>
+          <svg viewBox="0 0 420 160" aria-hidden="true">
+            <rect x="8" y="18" width="120" height="120" rx="16" fill="#8B5CF6" opacity=".35"/>
+            <rect x="148" y="18" width="120" height="120" rx="16" fill="#22D3EE" opacity=".28"/>
+            <rect x="288" y="18" width="120" height="120" rx="16" fill="#8B5CF6" opacity=".2"/>
+            <text x="24" y="150" fill="#34d399" font-size="12">CC BY-SA</text>
+          </svg>
+        </article>
+        <article class="card reveal in">
+          <h3 data-i18n="f4t">IA gratuita</h3>
+          <p data-i18n="featAi">Sem chave, o Dex traduz com MyMemory e reescreve com Pollinations. Uma chave personalizada fica só no armazenamento local.</p>
+        </article>
+        <article class="card reveal in">
+          <h3 data-i18n="f5t">Calculadora</h3>
+          <p data-i18n="featCalc">A barra reconhece contas e conversões. O resultado copia-se com Enter, no mesmo fluxo do launcher.</p>
+        </article>
+        <article class="card reveal in">
+          <h3 data-i18n="featKeysTitle">Teclado</h3>
+          <p data-i18n="featKeys">Tab percorre as vistas, as setas escolhem imagens, Esc fecha o lightbox ou oculta a janela. Os comandos recentes sobem no ranking.</p>
+        </article>
+      </div>
+    </main>
+    <footer>
+      <div class="wrap footer-inner">
+        <a href="https://danielpro.dev">danielpro.dev</a>
+        <a href="https://danielpro.dev/#apoiar" data-i18n="support">Apoiar</a>
+      </div>
+    </footer>
+    <script src="../assets/app.js"></script>
+  </body>
+</html>

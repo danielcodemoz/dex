@@ -1,10 +1,10 @@
 [package]
 name = "dex"
-version = "0.1.0"
+version = "0.2.0"
 description = "Launcher leve - pesquisa de imagens, traduzir e reescrever"
-authors = ["Daniel Codemoz"]
-license = ""
-repository = ""
+authors = ["Daniel Marcos"]
+license = "MIT"
+repository = "https://github.com/danielcodemoz/dex"
 edition = "2021"
 
 [lib]
@@ -29,4 +29,6 @@ tauri-plugin-shell = "2.0"
 tauri-plugin-store = "2.0"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-reqwest = { version = "0.12", features = ["blocking"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "gif", "webp"] }
+arboard = "3"
