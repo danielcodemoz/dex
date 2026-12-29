@@ -6,9 +6,9 @@
   <title>Dex · Três teclas. Um atalho.</title>
   <meta name="description" content="Dex para Windows. Pesquisa imagens, traduz textos e faz cálculos com Ctrl + Alt + Space. Gratuito e de código aberto.">
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./assets/dex.css">
-  <script src="./assets/dex.js" defer></script>
-  <script src="./assets/demo.js" defer></script>
+  <link rel="stylesheet" href="./assets/dex.css?v=2">
+  <script src="./assets/dex.js?v=2" defer></script>
+  <script src="./assets/demo.js?v=2" defer></script>
 </head>
 <body>
 <header class="wrap">
@@ -30,8 +30,8 @@
   <div class="pitch">
     <h1><span data-en="Three keys.">Três teclas.</span><br><em><span data-en="One shortcut.">Um atalho.</span></em></h1>
     <p><span data-en="Open Dex to search for images, translate text and run calculations on Windows.">Abre o Dex para procurar imagens, traduzir textos e fazer cálculos no Windows.</span></p>
-    <div class="actions"><a href="/download/Dex-Setup.exe" download="Dex-Setup.exe" class="primary"><svg aria-hidden="true" viewBox="0 0 22 22" width="19" height="19" fill="currentColor"><path d="M0 0h10v10H0zm12 0h10v10H12zM0 12h10v10H0zm12 0h10v10H12z"/></svg><span data-en="Download for free">Descarregar grátis</span></a><button class="watch" data-launch><svg aria-hidden="true" class="i play" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M10 8l6 4-6 4z"/></svg><span data-en="See it in action">Ver em acção</span></button></div>
-    <div class="meta"><span data-en="Open source">Código aberto</span> · <a href="codigo/"><span data-en="MIT licence">Licença MIT</span></a> · <a href="https://github.com/danielcodemoz/dex/releases/latest">v1.0.0 ↗</a></div>
+    <div class="actions"><a href="https://github.com/danielcodemoz/dex/releases/latest" class="primary" data-installer><svg aria-hidden="true" viewBox="0 0 22 22" width="19" height="19" fill="currentColor"><path d="M0 0h10v10H0zm12 0h10v10H12zM0 12h10v10H0zm12 0h10v10H12z"/></svg><span data-en="Download for free">Descarregar grátis</span></a><button class="watch" data-launch><svg aria-hidden="true" class="i play" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M10 8l6 4-6 4z"/></svg><span data-en="See it in action">Ver em acção</span></button></div>
+    <div class="meta"><span data-en="Open source">Código aberto</span> · <a href="codigo/"><span data-en="MIT licence">Licença MIT</span></a><span class="version"></span></div>
   </div>
   <button id="keys" data-launch data-pt-label="Premir Ctrl + Alt + Space e abrir a demonstração" data-en-label="Press Ctrl + Alt + Space to open the demo">
    <span class="key ctrl"><img class="switch" alt="" src="./assets/ctrl-base.webp"><img class="cap" alt="" fetchpriority="high" src="./assets/ctrl.webp"></span>
@@ -44,7 +44,7 @@
   <div id="dock">
     <div id="palette" role="region" aria-label="Demo">
       <div class="search"><svg aria-hidden="true" class="i find" viewBox="0 0 24 24"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6"/></svg><input type="text" autocomplete="off" maxlength="100" spellcheck="false" value="Maputo" data-pt-label="Experimenta um comando" data-en-label="Try a command">
-        <button id="clear" data-pt-label="Limpar" data-en-label="Clear"><svg aria-hidden="true" class="i close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
+        <button id="clear" data-pt-label="Limpar" data-en-label="Clear"><svg aria-hidden="true" class="i" viewBox="0 0 24 24"><path d="M2 12l6-8h14v16H8zM12 9l6 6m0-6-6 6"/></svg></button>
         <button class="shortcut" data-launch aria-label="Ctrl Alt Space"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>Space</kbd></button>
         <button class="exit" data-close data-pt-label="Fechar" data-en-label="Close"><svg aria-hidden="true" class="i close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
       </div>
@@ -68,7 +68,7 @@
   <button class="screen" data-pt-label="Ampliar captura" data-en-label="Enlarge screenshot"><img loading="lazy" src="./assets/shot-home.png" alt="Dex"><svg aria-hidden="true" class="i expand" viewBox="0 0 24 24"><path d="M14 3h7v7M3 14v7h7M21 3l-7 7M3 21l7-7"/></svg></button>
 </section>
 <dialog id="viewer"><button data-close data-pt-label="Fechar" data-en-label="Close"><svg aria-hidden="true" class="i close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg></button><img alt="Dex"></dialog><section class="wrap final"><h2><span data-en="Dex is open source.">O Dex é de código aberto.</span></h2>
-  <div class="actions"><a href="/download/Dex-Setup.exe" download="Dex-Setup.exe" class="primary"><svg aria-hidden="true" viewBox="0 0 22 22" width="19" height="19" fill="currentColor"><path d="M0 0h10v10H0zm12 0h10v10H12zM0 12h10v10H0zm12 0h10v10H12z"/></svg><span data-en="Download for free">Descarregar grátis</span></a><a href="https://github.com/danielcodemoz/dex/releases/latest">GitHub Releases ↗</a></div></section>
+  <div class="actions"><a href="https://github.com/danielcodemoz/dex/releases/latest" class="primary" data-installer><svg aria-hidden="true" viewBox="0 0 22 22" width="19" height="19" fill="currentColor"><path d="M0 0h10v10H0zm12 0h10v10H12zM0 12h10v10H0zm12 0h10v10H12z"/></svg><span data-en="Download for free">Descarregar grátis</span></a><a class="releases" href="https://github.com/danielcodemoz/dex/releases/latest">GitHub Releases ↗</a></div></section>
 </main>
 <footer class="wrap"><a href="https://danielpro.dev"><span data-en="Made by">Desenvolvido por</span> <b>DanielPro</b></a><a href="https://danielpro.dev/#apoiar"><span data-en="Support">Apoiar</span></a><a href="https://github.com/danielcodemoz/dex">GitHub ↗</a></footer>
 </body>
