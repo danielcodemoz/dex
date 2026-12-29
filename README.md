@@ -6,6 +6,8 @@
 
 - Repositório: [github.com/danielcodemoz/dex](https://github.com/danielcodemoz/dex)
 - Website: [dex.danielpro.dev](https://dex.danielpro.dev)
+- Download Windows: [dex.danielpro.dev/download/Dex-Setup.exe](https://dex.danielpro.dev/download/Dex-Setup.exe)
+- Releases: [github.com/danielcodemoz/dex/releases/latest](https://github.com/danielcodemoz/dex/releases/latest)
 - Autor: Daniel Marcos · [danielpro.dev](https://danielpro.dev)
 
 ![Dex](public/dex-icon.svg)
@@ -56,6 +58,27 @@ No Linux, `cargo check` corre em `src-tauri/`.
 ### Website
 
 O site de marketing está em `site/` e pode ser publicado em `dex.danielpro.dev` como ficheiros estáticos.
+
+O botão principal descarrega o instalador em `/download/Dex-Setup.exe`. Esse ficheiro é publicado no servidor a partir da GitHub Release.
+
+### Release Windows
+
+O workflow `.github/workflows/release-windows.yml` compila o instalador NSIS em `windows-latest` e publica a GitHub Release.
+
+Para a primeira release `v1.0.0`, depois de este workflow estar em `main`:
+
+```bash
+# Opção A — tag
+git checkout main
+git pull origin main
+git tag v1.0.0
+git push origin v1.0.0
+
+# Opção B — disparo manual
+gh workflow run release-windows.yml -f tag=v1.0.0
+```
+
+A release inclui `Dex-Setup.exe`, o instalador versionado `Dex_1.0.0_x64-setup.exe` e `SHA256SUMS.txt`. Copie `Dex-Setup.exe` para `/var/www/dex/download/Dex-Setup.exe` no servidor do website.
 
 ---
 

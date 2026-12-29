@@ -1,0 +1,162 @@
+name: Release Windows
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (example: v1.0.0)'
+        required: false
+        default: 'v1.0.0'
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-windows-${{ github.event.inputs.tag || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release-windows:
+    name: Build NSIS installer
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Resolve release tag
+        id: meta
+        env:
+          INPUT_TAG: ${{ github.event.inputs.tag }}
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="${INPUT_TAG:-v1.0.0}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+          fi
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
+            echo "Invalid tag: $TAG (expected vMAJOR.MINOR.PATCH)"
+            exit 1
+          fi
+          VERSION="${TAG#v}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Release tag: $TAG"
+          echo "App version: $VERSION"
+
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Checkout existing tag when present
+        env:
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          set -euo pipefail
+          git fetch --tags --force
+          if git rev-parse "$TAG" >/dev/null 2>&1; then
+            git checkout "$TAG"
+            echo "Checked out existing tag $TAG"
+          else
+            echo "Tag $TAG does not exist yet; building ${GITHUB_SHA}"
+          fi
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust build
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri -> target'
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test
+
+      - name: Verify Windows bundle configuration
+        run: node scripts/verify-windows-bundle.mjs
+
+      - name: Align app version with release tag
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: node scripts/set-release-version.mjs
+
+      - name: Build NSIS installer and publish GitHub Release
+        id: tauri
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ steps.meta.outputs.tag }}
+          releaseName: Dex ${{ steps.meta.outputs.tag }}
+          releaseBody: |
+            Instalador Windows do Dex ${{ steps.meta.outputs.tag }}.
+
+            - **Dex-Setup.exe** — download directo (cópia estável do instalador NSIS)
+            - **Dex_*_x64-setup.exe** — instalador NSIS gerado pelo Tauri
+            - **SHA256SUMS.txt** — hashes SHA-256 dos instaladores
+
+            Website: https://dex.danielpro.dev
+            Download directo: https://dex.danielpro.dev/download/Dex-Setup.exe
+          releaseDraft: false
+          prerelease: false
+          includeUpdaterJson: false
+          args: --bundles nsis
+          tauriScript: npm run tauri
+
+      - name: Prepare Dex-Setup.exe and SHA256SUMS.txt
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          candidates=(src-tauri/target/release/bundle/nsis/*-setup.exe src-tauri/target/release/bundle/nsis/*setup.exe)
+          setup=""
+          for file in "${candidates[@]}"; do
+            if [ -f "$file" ]; then
+              setup="$file"
+              break
+            fi
+          done
+          if [ -z "$setup" ]; then
+            echo "NSIS installer not found under src-tauri/target/release/bundle/nsis"
+            find src-tauri/target/release/bundle -maxdepth 3 -type f || true
+            exit 1
+          fi
+          echo "Found installer: $setup"
+          mkdir -p release-assets
+          cp "$setup" release-assets/Dex-Setup.exe
+          cp "$setup" "release-assets/$(basename "$setup")"
+          (
+            cd release-assets
+            sha256sum Dex-Setup.exe "$(basename "$setup")" > SHA256SUMS.txt
+            cat SHA256SUMS.txt
+          )
+
+      - name: Upload Dex-Setup.exe and SHA256SUMS.txt
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          set -euo pipefail
+          gh release upload "$TAG" \
+            release-assets/Dex-Setup.exe \
+            release-assets/SHA256SUMS.txt \
+            --clobber
+          gh release view "$TAG" --json url,tagName,assets --jq '{url, tagName, assets: [.assets[].name]}'

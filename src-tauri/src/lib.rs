@@ -9,7 +9,7 @@ use tauri::{
 };
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut, ShortcutState};
 
-const USER_AGENT: &str = "Dex/0.2 (https://github.com/danielcodemoz/dex; desktop launcher)";
+const USER_AGENT: &str = "Dex/1.0 (https://github.com/danielcodemoz/dex; desktop launcher)";
 
 pub struct AppState {
     hotkey: Mutex<Option<Shortcut>>,
