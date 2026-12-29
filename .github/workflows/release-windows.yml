@@ -97,28 +97,8 @@ jobs:
           VERSION: ${{ steps.meta.outputs.version }}
         run: node scripts/set-release-version.mjs
 
-      - name: Build NSIS installer and publish GitHub Release
-        id: tauri
-        uses: tauri-apps/tauri-action@v0
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          tagName: ${{ steps.meta.outputs.tag }}
-          releaseName: Dex ${{ steps.meta.outputs.tag }}
-          releaseBody: |
-            Instalador Windows do Dex ${{ steps.meta.outputs.tag }}.
-
-            - **Dex-Setup.exe** — download directo (cópia estável do instalador NSIS)
-            - **Dex_*_x64-setup.exe** — instalador NSIS gerado pelo Tauri
-            - **SHA256SUMS.txt** — hashes SHA-256 dos instaladores
-
-            Website: https://dex.danielpro.dev
-            Download directo: https://dex.danielpro.dev/download/Dex-Setup.exe
-          releaseDraft: false
-          prerelease: false
-          includeUpdaterJson: false
-          args: --bundles nsis
-          tauriScript: npm run tauri
+      - name: Build NSIS installer
+        run: npm run tauri -- build --bundles nsis
 
       - name: Prepare Dex-Setup.exe and SHA256SUMS.txt
         env:
@@ -149,14 +129,22 @@ jobs:
             cat SHA256SUMS.txt
           )
 
-      - name: Upload Dex-Setup.exe and SHA256SUMS.txt
+      - name: Keep a copy of the installer before publication
+        uses: actions/upload-artifact@v4
+        with:
+          name: Dex-windows-x64
+          path: release-assets/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish all assets together
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ steps.meta.outputs.tag }}
         run: |
           set -euo pipefail
-          gh release upload "$TAG" \
-            release-assets/Dex-Setup.exe \
-            release-assets/SHA256SUMS.txt \
-            --clobber
+          gh release create "$TAG" release-assets/* \
+            --target "$(git rev-parse HEAD)" --title "Dex $TAG" \
+            --notes "Dex para Windows x64 · Dex-Setup.exe (NSIS) · SHA256SUMS.txt · https://dex.danielpro.dev"
           gh release view "$TAG" --json url,tagName,assets --jq '{url, tagName, assets: [.assets[].name]}'
+

@@ -6,8 +6,8 @@
   <title>Dex · Código aberto</title>
   <meta name="description" content="Dex para Windows. Pesquisa imagens, traduz textos e faz cálculos com Ctrl + Alt + Space. Gratuito e de código aberto.">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../assets/dex.css?v=2">
-  <script src="../assets/dex.js?v=2" defer></script>
+  <link rel="stylesheet" href="../assets/dex.css?v=3">
+  <script src="../assets/dex.js?v=3" defer></script>
   
 </head>
 <body>
@@ -28,7 +28,7 @@
 <main>
 <section class="wrap intro"><h1><span data-en="Open source.">Código aberto.</span><br><em><span data-en="MIT licence.">Licença MIT.</span></em></h1>
 <p><span data-en="You can use, change and redistribute Dex. Keep the copyright notice and licence in copies.">Podes usar, alterar e redistribuir o Dex. Mantém o aviso de direitos de autor e a licença nas cópias.</span></p>
-<div class="actions"><a href="https://github.com/danielcodemoz/dex/releases/latest" class="primary" data-installer><svg aria-hidden="true" viewBox="0 0 22 22" width="19" height="19" fill="currentColor"><path d="M0 0h10v10H0zm12 0h10v10H12zM0 12h10v10H0zm12 0h10v10H12z"/></svg><span data-en="Download for free">Descarregar grátis</span></a><a class="releases" href="https://github.com/danielcodemoz/dex/releases/latest">GitHub Releases ↗</a></div></section>
+<div class="actions"><a href="https://github.com/danielcodemoz/dex/releases/download/v1.0.0/Dex-Setup.exe" class="primary" download="Dex-Setup.exe" data-installer><svg aria-hidden="true" viewBox="0 0 22 22" width="19" height="19" fill="currentColor"><path d="M0 0h10v10H0zm12 0h10v10H12zM0 12h10v10H0zm12 0h10v10H12z"/></svg><span data-en="Download for free">Descarregar grátis</span></a><a class="releases" href="https://github.com/danielcodemoz/dex/releases/latest">GitHub Releases ↗</a></div></section>
 <section class="wrap license"><h2>MIT License</h2><pre>Copyright (c) 2026 Daniel Marcos
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -51,5 +51,21 @@ SOFTWARE.
 </pre><a href="https://github.com/danielcodemoz/dex/blob/main/LICENSE"><span data-en="Read the licence on GitHub">Ver licença no GitHub</span> ↗</a></section>
 </main>
 <footer class="wrap"><a href="https://danielpro.dev"><span data-en="Made by">Desenvolvido por</span> <b>DanielPro</b></a><a href="https://danielpro.dev/#apoiar"><span data-en="Support">Apoiar</span></a><a href="https://github.com/danielcodemoz/dex">GitHub ↗</a></footer>
+<dialog id="download" aria-labelledby="install-title">
+  <div class="install-card">
+    <div class="install-head"><img width="42" height="42" src="../assets/favicon.svg" alt="">
+      <div><h2 id="install-title" data-en="Install Dex">Instalar o Dex</h2><small>Windows x64 · v1.0.0 · 4,28 MiB</small></div>
+      <button data-close data-pt-label="Fechar" data-en-label="Close"><svg aria-hidden="true" class="i close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
+    </div>
+    <video controls muted playsinline preload="none" width="1000" height="520" data-pt-label="Guia de transferências do Microsoft Edge" data-en-label="Microsoft Edge download guide"></video>
+    <p data-en="In Edge, press Ctrl + J. If the only warning is that the file is uncommon, check the source before choosing ⋯ → Keep. Cancel if malware is detected.">No Edge, usa Ctrl + J. Se o único aviso for de ficheiro pouco comum, confirma a origem antes de escolher ⋯ → Manter (Keep). Cancela se for detectado malware.</p>
+    <p data-en="Open Dex-Setup.exe and follow the installer. This version is not digitally signed.">Abre o Dex-Setup.exe e segue o assistente. Esta versão não tem assinatura digital.</p>
+    <details><summary data-en="Verify the file · SHA-256">Verificar o ficheiro · SHA-256</summary>
+      <code data-sha256="249417f825f67a4d82417d016936b68c7a2c7dc51df1ab80c3839753021ed981">249417f825f67a4d82417d016936b68c7a2c7dc51df1ab80c3839753021ed981</code>
+      <a href="https://github.com/danielcodemoz/dex/releases/tag/v1.0.0" target="_blank" rel="noopener">GitHub · danielcodemoz/dex ↗</a>
+    </details>
+    <a class="retry" href="https://github.com/danielcodemoz/dex/releases/download/v1.0.0/Dex-Setup.exe" download="Dex-Setup.exe" data-en="Download again">Voltar a descarregar</a>
+  </div>
+</dialog>
 </body>
 </html>

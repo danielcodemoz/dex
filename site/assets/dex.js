@@ -47,68 +47,72 @@ document.addEventListener('keydown',event=>{
     $('#menu').focus();
   }
 });
-for (const button of all('[data-screen]')) button.onclick=()=>{
-  for (const el of all('[data-screen]')) el.setAttribute('aria-pressed',el===button);
-  const image=$('.screen img');
-  image.alt='Dex · '+button.textContent;
-  image.src = new URL('shot-'+button.dataset.screen+'.png',image.src);
-};
-if ($('.screen')) $('.screen').onclick=()=>{
-  const img=$('#viewer img');
-  img.src=$('.screen img').src;
-  img.alt=$('.screen img').alt;
-  $('#viewer').showModal();
-};
+if ($('.screen')) {
+  const shots=all('[data-screen]'), image=$('.screen img'), viewer=$('#viewer');
+  const captions={
+    home:['Encontra comandos, recupera texto copiado e abre os teus snippets num só lugar.','Find commands, retrieve copied text and open your snippets in one place.'],
+    images:['Pesquisa imagens em várias fontes e consulta a licença de cada fotografia.','Search across sources and check the licence for each photo.'],
+    ai:['Traduz ou reescreve um texto sem sair da janela do Dex.','Translate or rewrite text without leaving the Dex window.'],
+    calc:['Escreve 12 × 8 na pesquisa e vê o resultado sem abrir a calculadora.','Enter 12 × 8 in search to see the answer without opening a calculator.'],
+    settings:['Escolhe o tema, muda o atalho e activa as tuas fontes de imagens.','Choose your theme, change the shortcut and enable your image sources.']
+  };
+  let current=0;
+  function select(index){
+    current=(index+shots.length)%shots.length;
+    const button=shots[current], id=button.dataset.screen;
+    shots.forEach(el=>el.setAttribute('aria-pressed',el===button));
+    $('.count b').textContent=String(current+1).padStart(2,'0');
+    $('#caption').textContent=tr(...captions[id]);
+    image.alt=$('.window-title').textContent='Dex · '+button.textContent;
+    const path=new URL('shot-'+id+'.png',image.src).href;
+    if(image.src!==path)image.src=path;
+  }
+  image.onload=()=>{
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      image.animate([{opacity:.5,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:220});
+  };
+  shots.forEach((button,i)=>button.onclick=()=>select(i));
+  for (const button of all('[data-move]')) button.onclick=()=>select(current+Number(button.dataset.move));
+  $('.choices').onkeydown=e=>{
+    if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
+    e.preventDefault();
+    select(current+(e.key==='ArrowRight'?1:-1));
+    shots[current].focus();
+  };
+  document.addEventListener('dex-language',()=>select(current));
+  select(0);
+  function zoom(on){
+    $('#zoom').setAttribute('aria-pressed',on);
+    $('.pan').classList.toggle('zoomed',on);
+    $('.pan').scrollTo(0,0);
+  }
+  $('.screen').onclick=()=>{
+    const img=$('#viewer img');
+    img.src=image.src;
+    img.alt=$('#shotTitle').textContent=image.alt;
+    viewer.showModal();
+    zoom(matchMedia('(max-width: 600px)').matches);
+  };
+  $('#zoom').onclick=()=>zoom(!$('.pan').classList.contains('zoomed'));
+  $('#viewer img').onclick=$('#zoom').onclick;
+}
 for (const dialog of all('dialog')){
   dialog.onclick=e=>{if(e.target===dialog || e.target.closest('[data-close]'))dialog.close()};
 }
-// Prefer the local setup. If it is unavailable, check for the official release asset.
-async function findInstaller(){
-  const repo='https://github.com/danielcodemoz/dex';
-  const path='/download/Dex-Setup.exe';
-  try{
-    const response=await fetch(path,{method:'HEAD',signal:AbortSignal.timeout(4500)});
-    if(response.ok && !response.headers.get('content-type')?.includes('text/html')){
-      return {url:path};
-    }
-  }catch{ /* offline or the server does not support HEAD */ }
-  try{
-    const response=await fetch('https://api.github.com/repos/danielcodemoz/dex/releases/latest',{
-      credentials:'omit', referrerPolicy:'no-referrer', signal:AbortSignal.timeout(5500)
-    });
-    if(!response.ok)return null;
-    const release=await response.json();
-    const file=release.assets.find(a=>a.name==='Dex-Setup.exe' && a.size>0);
-    if(file?.browser_download_url.startsWith(repo+'/releases/download/')){
-      return {url:file.browser_download_url,version:release.tag_name};
-    }
-  }catch{ /* keep the repository available */ }
-  return null;
+const install=$('#download'), film=install.querySelector('video');
+for(const link of all('[data-installer]')){
+  link.onclick=e=>{
+    if(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)return;
+    // Keep the native attachment link working even without JavaScript.
+    const src=new URL('edge-'+root.lang+'.mp4',$('.brand img').src).href;
+    if(film.src!==src) film.src=src;
+    film.muted=true;
+    film.currentTime=0;
+    install.querySelector('details').open=false;
+    install.showModal();
+    install.scrollTop=0;
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)film.play().catch(()=>{});
+    else film.preload='metadata';
+  };
 }
-findInstaller().then(installer=>{
-  for(const link of all('[data-installer]')){
-    if(installer){
-      link.href=installer.url;
-      link.download='Dex-Setup.exe';
-      continue;
-    }
-    link.href='https://github.com/danielcodemoz/dex';
-    link.classList.add('repo');
-    const label=link.querySelector('span');
-    label.dataset.pt='Ver no GitHub';
-    label.dataset.en='View on GitHub';
-    label.textContent=tr(label.dataset.pt,label.dataset.en);
-  }
-  const version=$('.version');
-  if(version && installer?.version)version.textContent=installer.version;
-  if(!installer){
-    for(const link of all('.releases')){
-      const status=document.createElement('span');
-      status.className='unavailable';
-      status.dataset.pt='Instalador temporariamente indisponível';
-      status.dataset.en='Installer temporarily unavailable';
-      status.textContent=tr(status.dataset.pt,status.dataset.en);
-      link.replaceWith(status);
-    }
-  }
-});
+install.addEventListener('close',()=>film.pause());
