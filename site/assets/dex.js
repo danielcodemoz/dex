@@ -62,20 +62,53 @@ if ($('.screen')) $('.screen').onclick=()=>{
 for (const dialog of all('dialog')){
   dialog.onclick=e=>{if(e.target===dialog || e.target.closest('[data-close]'))dialog.close()};
 }
-// Prefer the local installer only if it is available on this host.
-const installer=$('a[download]');
-if(installer){
-  const fallback=()=>{
-    all('a[download]').forEach(a=>{
-      a.removeAttribute('download');
-      a.href='https://github.com/danielcodemoz/dex';
-      a.querySelector('span').dataset.pt='Ver no GitHub';
-      a.querySelector('span').dataset.en='View on GitHub';
+// Prefer the local setup. If it is unavailable, check for the official release asset.
+async function findInstaller(){
+  const repo='https://github.com/danielcodemoz/dex';
+  const path='/download/Dex-Setup.exe';
+  try{
+    const response=await fetch(path,{method:'HEAD',signal:AbortSignal.timeout(4500)});
+    if(response.ok && !response.headers.get('content-type')?.includes('text/html')){
+      return {url:path};
+    }
+  }catch{ /* offline or the server does not support HEAD */ }
+  try{
+    const response=await fetch('https://api.github.com/repos/danielcodemoz/dex/releases/latest',{
+      credentials:'omit', referrerPolicy:'no-referrer', signal:AbortSignal.timeout(5500)
     });
-    all('.primary span').forEach(el=>el.textContent=tr(el.dataset.pt,el.dataset.en));
-    all('.meta a:last-child').forEach(el=>el.hidden=true);
-  };
-  fetch(installer.href,{method:'HEAD'}).then(r=>{
-    if(!r.ok || r.headers.get('content-type')?.includes('text/html'))fallback();
-  }).catch(fallback);
+    if(!response.ok)return null;
+    const release=await response.json();
+    const file=release.assets.find(a=>a.name==='Dex-Setup.exe' && a.size>0);
+    if(file?.browser_download_url.startsWith(repo+'/releases/download/')){
+      return {url:file.browser_download_url,version:release.tag_name};
+    }
+  }catch{ /* keep the repository available */ }
+  return null;
 }
+findInstaller().then(installer=>{
+  for(const link of all('[data-installer]')){
+    if(installer){
+      link.href=installer.url;
+      link.download='Dex-Setup.exe';
+      continue;
+    }
+    link.href='https://github.com/danielcodemoz/dex';
+    link.classList.add('repo');
+    const label=link.querySelector('span');
+    label.dataset.pt='Ver no GitHub';
+    label.dataset.en='View on GitHub';
+    label.textContent=tr(label.dataset.pt,label.dataset.en);
+  }
+  const version=$('.version');
+  if(version && installer?.version)version.textContent=installer.version;
+  if(!installer){
+    for(const link of all('.releases')){
+      const status=document.createElement('span');
+      status.className='unavailable';
+      status.dataset.pt='Instalador temporariamente indisponível';
+      status.dataset.en='Installer temporarily unavailable';
+      status.textContent=tr(status.dataset.pt,status.dataset.en);
+      link.replaceWith(status);
+    }
+  }
+});

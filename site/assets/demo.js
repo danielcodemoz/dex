@@ -173,7 +173,8 @@ $('#clear').onclick=()=>{input.value='';show();input.focus()};
 palette.onkeydown=e=>{
   if(e.key==='Enter' && e.target===input){e.preventDefault();copySelection()}
   const step=({ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1})[e.key];
-  if(!step||items.length<2||e.target===input && ['ArrowLeft','ArrowRight'].includes(e.key))return;
+  const editing=e.target===input && input.selectionStart===input.selectionEnd;
+  if(!step||items.length<2||editing && ['ArrowLeft','ArrowRight'].includes(e.key))return;
   e.preventDefault();
   select((selection+step+items.length)%items.length);
   if(e.target!==input)results.children[selection].focus();
@@ -219,6 +220,7 @@ function introduce(){
 function stopFlight(){flight?.cancel()}
 window.addEventListener('resize',stopFlight);
 window.addEventListener('scroll',stopFlight,{passive:true});
+palette.addEventListener('pointerdown',stopFlight);
 palette.addEventListener('focusin',stopFlight);
 function launch(){
   stopFlight();
