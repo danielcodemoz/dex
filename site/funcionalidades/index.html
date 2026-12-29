@@ -6,8 +6,8 @@
   <title>Dex · Funcionalidades</title>
   <meta name="description" content="Dex para Windows. Pesquisa imagens, traduz textos e faz cálculos com Ctrl + Alt + Space. Gratuito e de código aberto.">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../assets/dex.css?v=2">
-  <script src="../assets/dex.js?v=2" defer></script>
+  <link rel="stylesheet" href="../assets/dex.css?v=3">
+  <script src="../assets/dex.js?v=3" defer></script>
   
 </head>
 <body>
@@ -31,19 +31,91 @@
 <article><svg aria-hidden="true" class="i text" viewBox="0 0 24 24"><path d="M2 5h13M8 2v3M5 8q2 5 6 7M12 5Q10 14 3 17M12 21l5-12 5 12M14 17h6"/></svg><h3><span data-en="Translate and rewrite">Tradução e escrita</span></h3><p><span data-en="Translate with MyMemory and rewrite with Pollinations. Set up alternative AI services in settings.">Traduz com MyMemory e reformula com Pollinations. Podes configurar outros serviços de IA nas definições.</span></p></article>
 <article><svg aria-hidden="true" class="i calc" viewBox="0 0 24 24"><path d="M3 7h8M7 3v8M15 7h7M4 15l6 6m0-6-6 6m11-5h7m-7 4h7"/></svg><h3><span data-en="Maths and conversions">Cálculos e conversões</span></h3><p><span data-en="Type 12 × 8 or 10 km to mi. Press Enter to copy the result.">Escreve 12 × 8 ou 10 km to mi. Prime Enter para copiar o resultado.</span></p></article>
 <article><svg aria-hidden="true" class="i code" viewBox="0 0 24 24"><path d="M7 6l-6 6 6 6M17 6l6 6-6 6M14 3l-4 18"/></svg><h3><span data-en="Reusable snippets">Textos reutilizáveis</span></h3><p><span data-en="Keep signatures, replies and templates at hand in your search bar.">Guarda assinaturas, respostas e modelos para os encontrar rapidamente na barra.</span></p></article>
-<article><svg aria-hidden="true" class="i copy" viewBox="0 0 24 24"><path d="M8 8h13v13H8zM4 16H3V3h13v1"/></svg><h3><span data-en="Local history">Histórico local</span></h3><p><span data-en="Recover what you copied. Your clipboard history stays on your computer.">Recupera o que copiaste. O histórico da área de transferência fica no teu computador.</span></p></article></div></section><section class="gallery wrap">
-  <div><h2><span data-en="Inside Dex">Por dentro do Dex</span></h2>
-  <p><span data-en="Explore actual screenshots from the app.">Explora as capturas reais da aplicação.</span></p>
-  <div class="choices"><button data-screen="home" aria-pressed="true"><span data-en="Home">Início</span></button>
+<article><svg aria-hidden="true" class="i copy" viewBox="0 0 24 24"><path d="M8 8h13v13H8zM4 16H3V3h13v1"/></svg><h3><span data-en="Local history">Histórico local</span></h3><p><span data-en="Recover what you copied. Your clipboard history stays on your computer.">Recupera o que copiaste. O histórico da área de transferência fica no teu computador.</span></p></article></div></section>
+<section class="tour" id="galeria">
+<svg class="ribbon" viewBox="0 0 1600 710" preserveAspectRatio="none" fill="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="iridescence"><stop stop-color="#a783ff" stop-opacity="0"/><stop offset=".33" stop-color="#9260ff"/><stop offset=".56" stop-color="#4bcad7"/><stop offset=".81" stop-color="#8553ff"/><stop offset="1" stop-color="#b191ff"/></linearGradient>
+    <pattern id="pin" width="27" height="27" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.4" fill="#9964ff"/></pattern>
+    <path id="gleam" d="M0 -14Q1 -1 14 0Q1 1 0 14Q-1 1 -14 0Q-1 -1 0 -14" fill="currentColor"/>
+  </defs>
+  <path d="M480 0h1120v710H480z" fill="url(#pin)" opacity=".24"/>
+  <g stroke="url(#iridescence)" stroke-width="1.35" opacity=".43">
+    <path d="M0 495 C480 860 605 -225 1010 163 S1490 600 1630 209"/>
+    <path d="M0 501 C486 853 599 -201 1010 177 S1490 573 1630 217"/>
+    <path d="M0 507 C492 846 593 -177 1010 191 S1490 546 1630 225"/>
+    <path d="M0 513 C498 839 587 -153 1010 205 S1490 519 1630 233"/>
+    <path d="M0 519 C504 832 581 -129 1010 219 S1490 492 1630 241"/>
+    <path d="M0 525 C510 825 575 -105 1010 233 S1490 465 1630 249"/>
+    <path d="M0 531 C516 818 569 -81 1010 247 S1490 438 1630 257"/>
+    <path d="M0 537 C522 811 563 -57 1010 261 S1490 411 1630 265"/>
+    <path d="M0 543 C528 804 557 -33 1010 275 S1490 384 1630 273"/>
+    <path d="M0 549 C534 797 551 -9 1010 289 S1490 357 1630 281"/>
+    <path d="M0 555 C540 790 545 15 1010 303 S1490 330 1630 289"/>
+    <path d="M0 561 C546 783 539 39 1010 317 S1490 303 1630 297"/>
+    <path d="M0 567 C552 776 533 63 1010 331 S1490 276 1630 305"/>
+    <path d="M0 573 C558 769 527 87 1010 345 S1490 249 1630 313"/>
+    <path d="M0 579 C564 762 521 111 1010 359 S1490 222 1630 321"/>
+    <path d="M0 585 C570 755 515 135 1010 373 S1490 195 1630 329"/>
+    <path d="M0 591 C576 748 509 159 1010 387 S1490 168 1630 337"/>
+    <path d="M0 597 C582 741 503 183 1010 401 S1490 141 1630 345"/>
+    <path d="M0 603 C588 734 497 207 1010 415 S1490 114 1630 353"/>
+    <path d="M0 609 C594 727 491 231 1010 429 S1490 87 1630 361"/>
+    <path d="M0 615 C600 720 485 255 1010 443 S1490 60 1630 369"/>
+    <path d="M0 621 C606 713 479 279 1010 457 S1490 33 1630 377"/>
+    <path d="M0 627 C612 706 473 303 1010 471 S1490 6 1630 385"/>
+    <path d="M0 633 C618 699 467 327 1010 485 S1490 -21 1630 393"/>
+    <path d="M0 639 C624 692 461 351 1010 499 S1490 -48 1630 401"/>
+    <path d="M0 645 C630 685 455 375 1010 513 S1490 -75 1630 409"/>
+  </g>
+  <use href="#gleam" x="609" y="152"/><use href="#gleam" x="1475" y="110"/><use href="#gleam" x="531" y="583"/>
+  <circle cx="634" cy="135" r="4" fill="#32c4dc"/><circle cx="1487" cy="562" r="6" fill="#34cfde"/>
+</svg>
+<div class="gallery wrap">
+  <div class="intro-shot">
+    <h2><span data-en="Inside Dex">Por dentro do Dex</span></h2>
+    <p id="caption" aria-live="polite"></p>
+    <div class="choices"><button data-screen="home" aria-pressed="true"><span data-en="Home">Início</span></button>
 <button data-screen="images" aria-pressed="false"><span data-en="Images">Imagens</span></button>
 <button data-screen="ai" aria-pressed="false"><span data-en="AI">IA</span></button>
 <button data-screen="calc" aria-pressed="false"><span data-en="Calculator">Cálculo</span></button>
-<button data-screen="settings" aria-pressed="false"><span data-en="Settings">Definições</span></button></div></div>
-  <button class="screen" data-pt-label="Ampliar captura" data-en-label="Enlarge screenshot"><img loading="lazy" src="../assets/shot-home.png" alt="Dex"><svg aria-hidden="true" class="i expand" viewBox="0 0 24 24"><path d="M14 3h7v7M3 14v7h7M21 3l-7 7M3 21l7-7"/></svg></button>
-</section>
-<dialog id="viewer"><button data-close data-pt-label="Fechar" data-en-label="Close"><svg aria-hidden="true" class="i close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg></button><img alt="Dex"></dialog><section class="wrap final"><h2><span data-en="Dex is open source.">O Dex é de código aberto.</span></h2>
-  <div class="actions"><a href="https://github.com/danielcodemoz/dex/releases/latest" class="primary" data-installer><svg aria-hidden="true" viewBox="0 0 22 22" width="19" height="19" fill="currentColor"><path d="M0 0h10v10H0zm12 0h10v10H12zM0 12h10v10H0zm12 0h10v10H12z"/></svg><span data-en="Download for free">Descarregar grátis</span></a><a class="releases" href="https://github.com/danielcodemoz/dex/releases/latest">GitHub Releases ↗</a></div></section>
+<button data-screen="settings" aria-pressed="false"><span data-en="Settings">Definições</span></button></div>
+    <div class="browse">
+      <button data-move="-1" data-pt-label="Captura anterior" data-en-label="Previous screenshot"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+      <span class="count"><b>01</b> / 05</span>
+      <button data-move="1" data-pt-label="Captura seguinte" data-en-label="Next screenshot"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+    </div>
+  </div>
+  <button class="screen" data-pt-label="Ampliar captura" data-en-label="Enlarge screenshot">
+    <span class="chrome"><span class="lights"></span><span class="window-title">Dex</span><svg aria-hidden="true" class="i expand" viewBox="0 0 24 24"><path d="M14 3h7v7M3 14v7h7M21 3l-7 7M3 21l7-7"/></svg></span>
+    <img loading="lazy" src="../assets/shot-home.png" alt="Dex" width="2880" height="1800">
+  </button>
+</div></section>
+<dialog id="viewer" aria-labelledby="shotTitle">
+  <div class="viewer-bar"><strong id="shotTitle"></strong>
+    <button id="zoom" aria-pressed="false"><span data-en="Zoom">Zoom</span> 2×</button><button data-close data-pt-label="Fechar" data-en-label="Close"><svg aria-hidden="true" class="i close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
+  </div>
+  <div class="pan" tabindex="0"><img alt="Dex"></div>
+</dialog>
+<section class="wrap final"><h2><span data-en="Dex is open source.">O Dex é de código aberto.</span></h2>
+  <div class="actions"><a href="https://github.com/danielcodemoz/dex/releases/download/v1.0.0/Dex-Setup.exe" class="primary" download="Dex-Setup.exe" data-installer><svg aria-hidden="true" viewBox="0 0 22 22" width="19" height="19" fill="currentColor"><path d="M0 0h10v10H0zm12 0h10v10H12zM0 12h10v10H0zm12 0h10v10H12z"/></svg><span data-en="Download for free">Descarregar grátis</span></a><a class="releases" href="https://github.com/danielcodemoz/dex/releases/latest">GitHub Releases ↗</a></div></section>
 </main>
 <footer class="wrap"><a href="https://danielpro.dev"><span data-en="Made by">Desenvolvido por</span> <b>DanielPro</b></a><a href="https://danielpro.dev/#apoiar"><span data-en="Support">Apoiar</span></a><a href="https://github.com/danielcodemoz/dex">GitHub ↗</a></footer>
+<dialog id="download" aria-labelledby="install-title">
+  <div class="install-card">
+    <div class="install-head"><img width="42" height="42" src="../assets/favicon.svg" alt="">
+      <div><h2 id="install-title" data-en="Install Dex">Instalar o Dex</h2><small>Windows x64 · v1.0.0 · 4,28 MiB</small></div>
+      <button data-close data-pt-label="Fechar" data-en-label="Close"><svg aria-hidden="true" class="i close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
+    </div>
+    <video controls muted playsinline preload="none" width="1000" height="520" data-pt-label="Guia de transferências do Microsoft Edge" data-en-label="Microsoft Edge download guide"></video>
+    <p data-en="In Edge, press Ctrl + J. If the only warning is that the file is uncommon, check the source before choosing ⋯ → Keep. Cancel if malware is detected.">No Edge, usa Ctrl + J. Se o único aviso for de ficheiro pouco comum, confirma a origem antes de escolher ⋯ → Manter (Keep). Cancela se for detectado malware.</p>
+    <p data-en="Open Dex-Setup.exe and follow the installer. This version is not digitally signed.">Abre o Dex-Setup.exe e segue o assistente. Esta versão não tem assinatura digital.</p>
+    <details><summary data-en="Verify the file · SHA-256">Verificar o ficheiro · SHA-256</summary>
+      <code data-sha256="ff9fdd34197be61269324951f1fb64b0a789c5b95dea48846df3cc65cfad38ca">ff9fdd34197be61269324951f1fb64b0a789c5b95dea48846df3cc65cfad38ca</code>
+      <a href="https://github.com/danielcodemoz/dex/releases/tag/v1.0.0" target="_blank" rel="noopener">GitHub · danielcodemoz/dex ↗</a>
+    </details>
+    <a class="retry" href="https://github.com/danielcodemoz/dex/releases/download/v1.0.0/Dex-Setup.exe" download="Dex-Setup.exe" data-en="Download again">Voltar a descarregar</a>
+  </div>
+</dialog>
 </body>
 </html>

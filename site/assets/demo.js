@@ -249,7 +249,7 @@ document.addEventListener('keydown',e=>{
     opening=false;
     reveal();
   }
-  if(e.code==='Space' && e.ctrlKey && e.altKey && !e.repeat && !$('#viewer').open){
+  if(e.code==='Space' && e.ctrlKey && e.altKey && !e.repeat && !$('#viewer').open && !$('#download')?.open){
     e.preventDefault();
     if(popup.open)popup.close();
     else launch();

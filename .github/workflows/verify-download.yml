@@ -1,0 +1,45 @@
+name: Verify Windows download
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/verify-download.yml'
+      - 'site/index.html'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: windows-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify the public installer and test a per-user installation
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $html = Get-Content site/index.html -Raw
+          $url = [regex]::Match($html, 'https://github\.com/danielcodemoz/dex/releases/download/v\d+\.\d+\.\d+/Dex-Setup\.exe').Value
+          $digest = [regex]::Match($html, 'data-sha256="([0-9a-f]{64})"').Groups[1].Value
+          if (!$url -or !$digest) { throw 'Missing versioned download or checksum' }
+          $setup = Join-Path $env:RUNNER_TEMP 'Dex-Setup.exe'
+          Invoke-WebRequest -Uri $url -OutFile $setup
+          if ((Get-FileHash $setup -Algorithm SHA256).Hash -ne $digest) { throw 'Installer hash mismatch' }
+          Write-Host "SHA-256 OK / $((Get-Item $setup).Length) bytes"
+          Write-Host (Get-AuthenticodeSignature $setup).Status
+          $dest = Join-Path $env:RUNNER_TEMP 'DexSmoke'
+          $installer = Start-Process -FilePath $setup -ArgumentList "/S /D=$dest" -Wait -PassThru
+          $exe = Join-Path $dest 'dex.exe'
+          $remove = Join-Path $dest 'uninstall.exe'
+          if ($installer.ExitCode -ne 0 -or !(Test-Path $exe) -or !(Test-Path $remove)) { throw 'NSIS installation failed' }
+          $app = Start-Process -FilePath $exe -PassThru
+          try {
+            if ($app.WaitForExit(8000)) { throw 'Dex exited during startup' }
+            Write-Host 'Dex installed and running'
+          } finally {
+            if (!$app.HasExited) { $app.Kill($true); $app.WaitForExit() }
+          }
+          $uninstaller = Start-Process -FilePath $remove -ArgumentList '/S' -PassThru -Wait
+          if ($uninstaller.ExitCode -ne 0 -or (Test-Path $exe)) { throw 'Uninstall failed' }
+          Write-Host 'Dex removed'
