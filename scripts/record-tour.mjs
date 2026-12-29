@@ -97,8 +97,11 @@ try {
   const photo=page.locator('article').filter({hasText:'Ponte de Maputo'});
   await click(18.72,photo);
   await page.getByText('Esc',{exact:true}).waitFor();
-  point(19.54,742,376);point(20.65,742,376);
-  await page.keyboard.press('Escape');await shot(20.9);
+  point(19.54,742,376);point(20.15,742,376);
+  const esc=page.getByRole('button',{name:'Esc',exact:true});
+  await click(20.78,esc);
+  await esc.waitFor({state:'hidden'});
+  await home.press('Escape');await shot(21.21);
   await click(21.63,tab('Início'));
   await click(22.65,top);
   await page.locator('html:not(.dark)').waitFor();
