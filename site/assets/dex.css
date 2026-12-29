@@ -284,3 +284,11 @@ footer a:first-child{margin-right:auto;font-weight:500}
  .player .chrome{gap:5px}
  .player button{width:29px}
 }
+
+/* Use two balanced rows instead of isolating the last screenshot on a third line. */
+.choices{display:grid;grid-template-columns:1.35fr .91fr 1.06fr;max-width:390px}
+.choices button{min-width:0;padding-inline:4px}
+@media(max-width:860px){.choices{margin-inline:auto}}
+@media(max-width:360px),(min-width:861px) and (max-width:1000px){
+ .choices button{font-size:12px;gap:4px}
+}

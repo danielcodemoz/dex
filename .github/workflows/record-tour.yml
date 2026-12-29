@@ -1,8 +1,6 @@
 name: Record Dex tour
 on:
   workflow_dispatch:
-  pull_request:
-    paths: ['scripts/record-tour.mjs', '.github/workflows/record-tour.yml']
 permissions:
   contents: read
 jobs:
@@ -20,7 +18,10 @@ jobs:
       - run: npm install --prefix scripts/recorder --no-save @napi-rs/canvas@0.1.80 @ffmpeg-installer/win32-x64@4.1.0
       - run: npx vite build
       - run: node scripts/record-tour.mjs
-      - shell: bash
-        run: |
-          base64 -w 6000 tour-review.jpg | sed 's/^/REVIEW /'
-          base64 -w 6000 site/assets/dex-tour.mp4 | sed 's/^/DEXMOV /'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dex-tour
+          path: |
+            tour-review.jpg
+            site/assets/dex-tour.mp4
+          retention-days: 5

@@ -82,7 +82,8 @@ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
           await centre();
           assert(await page.evaluate(()=>{
             const r=document.querySelector('#player').getBoundingClientRect();
-            return r.left>=0 && r.right<=innerWidth+1 && document.documentElement.scrollWidth<=innerWidth+1;
+            return r.left>=0 && r.right<=innerWidth+1 && document.documentElement.scrollWidth<=innerWidth+1 &&
+              [...document.querySelectorAll('.choices button')].every(b=>b.scrollWidth<=b.clientWidth+1);
           }),'overflow '+width);
         }
         await page.emulateMedia({reducedMotion:'reduce'});await paused();
@@ -97,6 +98,9 @@ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
     await page.goto(base+'#galeria');await centre();
     await page.locator('button.screen:visible').waitFor();
     assert.equal(await page.innerText('.count b'),'02');
+    await page.unroute('**/dex-tour.mp4');
+    await page.click('[data-screen=tour]');
+    await playing();
     await page.goto(base+'codigo/');
     assert.equal(await page.locator('#tourVideo').count(),0);
     assert.deepEqual(errors,[]);
