@@ -15,7 +15,7 @@ const origin='http://127.0.0.1:4173';
 const W=960,H=600, frames=[],points=[],taps=[];
 const samples=['bridge','station','bay'].map((id,i)=>({
   id, title:['Ponte de Maputo','Estação de Maputo','Baía de Maputo'][i],
-  url:origin+'/examples/'+id+'.webp',creator:'DanielPro',license:'Exemplo',width:900,height:600
+  url:origin+'/examples/'+id+'.webp',creator:'DanielPro',license:'Exemplo',width:900,height:900
 }));
 try {
   const page=await browser.newPage({viewport:{width:W,height:H},deviceScaleFactor:2});
@@ -119,9 +119,9 @@ try {
 const camera=[
   [0,1,0,0],[.65,1,0,0],[1.6,1.68,0,0],[2.35,1.68,0,0],[3.26,1,0,0],[4.14,1,0,0],
   [5.12,1.72,0,0],[6.52,1.72,0,0],[7.29,1,0,0],[8.92,1,0,0],
-  [9.6,1.53,0,35],[10.38,1.53,0,35],[11.44,1.24,0,0],[12.36,1.39,0,25],
-  [13,1,0,0],[14.55,1,0,0],[15.36,1.55,0,24],[16,1.55,0,24],[17,1,0,0],
-  [17.44,1,0,0],[18.2,1.18,0,85],[18.74,1,0,0],[19.55,1.14,59,41],[20.15,1.14,59,41],[20.87,1,0,0]
+  [9.6,1.49,0,0],[10.38,1.49,0,0],[11.44,1.24,0,0],[12.36,1.39,0,0],
+  [13,1,0,0],[14.55,1,0,0],[15.36,1.55,0,0],[16,1.55,0,0],[17,1,0,0],
+  [20.87,1,0,0]
 ];
 function interpolate(track,t){
   let i=0;
@@ -133,7 +133,7 @@ function interpolate(track,t){
 const out='site/assets/dex-tour.mp4';
 const ff=spawn('scripts/recorder/node_modules/@ffmpeg-installer/win32-x64/ffmpeg.exe',[
   '-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgba','-s','1280x800','-r','30','-i','pipe:0',
-  '-an','-c:v','libx264','-preset','fast','-crf','18','-pix_fmt','yuv420p','-movflags','+faststart',out
+  '-an','-c:v','libx264','-preset','medium','-crf','21','-pix_fmt','yuv420p','-movflags','+faststart',out
 ],{stdio:['pipe','inherit','inherit']});
 const done=once(ff,'close');
 const canvas=createCanvas(1280,800),ctx=canvas.getContext('2d');
