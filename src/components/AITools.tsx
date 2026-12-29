@@ -1,252 +1,130 @@
 import { useState } from 'react';
-import { useSettings } from '../hooks/useSettings';
-
-type AIMode = 'translate' | 'rewrite';
-type RewriteStyle = 'formal' | 'casual' | 'professional' | 'creative';
+import { useAppState } from '../context/AppState';
+import { aiProviderLabel, rewriteText, translateText } from '../lib/ai';
+import { LANGUAGE_OPTIONS } from '../lib/defaults';
+import { copyText } from '../lib/tauri';
+import type { RewriteStyle } from '../types';
 
 export default function AITools() {
-  const { settings } = useSettings();
-  const [mode, setMode] = useState<AIMode>('translate');
+  const { settings, aiMode, setAiMode, showToast, rememberClipboard } = useAppState();
   const [inputText, setInputText] = useState('');
   const [outputText, setOutputText] = useState('');
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [targetLanguage, setTargetLanguage] = useState('en');
   const [rewriteStyle, setRewriteStyle] = useState<RewriteStyle>('professional');
 
-  const hasApiConfig = Boolean(
-    settings.openaiBaseUrl && 
-    settings.openaiApiKey && 
-    settings.openaiModel
-  );
-
-  const handleTranslate = async () => {
-    if (!inputText.trim() || !hasApiConfig) return;
-
+  const run = async () => {
+    if (!inputText.trim()) return;
     setLoading(true);
+    setError(null);
     try {
-      const response = await fetch(`${settings.openaiBaseUrl}/chat/completions`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${settings.openaiApiKey}`,
-        },
-        body: JSON.stringify({
-          model: settings.openaiModel,
-          messages: [
-            {
-              role: 'system',
-              content: `You are a professional translator. Translate the following text to ${getLanguageName(targetLanguage)}. Only return the translation, nothing else.`
-            },
-            {
-              role: 'user',
-              content: inputText
-            }
-          ],
-          temperature: 0.3,
-        }),
-      });
-
-      const data = await response.json();
-      setOutputText(data.choices[0].message.content);
+      const result =
+        aiMode === 'translate'
+          ? await translateText(inputText, targetLanguage, settings)
+          : await rewriteText(inputText, rewriteStyle, settings);
+      setOutputText(result);
     } catch (err) {
-      console.error('Translation error:', err);
-      setOutputText('Erro ao traduzir texto');
+      setError(err instanceof Error ? err.message : 'Erro ao processar texto');
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleRewrite = async () => {
-    if (!inputText.trim() || !hasApiConfig) return;
-
-    setLoading(true);
-    try {
-      const stylePrompts = {
-        formal: 'Rewrite this text in a formal, professional tone suitable for business communication.',
-        casual: 'Rewrite this text in a casual, friendly, conversational tone.',
-        professional: 'Rewrite this text in a clear, professional, and polished tone.',
-        creative: 'Rewrite this text in a creative, engaging, and compelling way.',
-      };
-
-      const response = await fetch(`${settings.openaiBaseUrl}/chat/completions`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${settings.openaiApiKey}`,
-        },
-        body: JSON.stringify({
-          model: settings.openaiModel,
-          messages: [
-            {
-              role: 'system',
-              content: stylePrompts[rewriteStyle]
-            },
-            {
-              role: 'user',
-              content: inputText
-            }
-          ],
-          temperature: 0.7,
-        }),
-      });
-
-      const data = await response.json();
-      setOutputText(data.choices[0].message.content);
-    } catch (err) {
-      console.error('Rewrite error:', err);
-      setOutputText('Erro ao reescrever texto');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleProcess = () => {
-    if (mode === 'translate') {
-      handleTranslate();
-    } else {
-      handleRewrite();
-    }
-  };
-
-  const getLanguageName = (code: string) => {
-    const languages: Record<string, string> = {
-      en: 'English',
-      pt: 'Portuguese (Portugal)',
-      es: 'Spanish',
-      fr: 'French',
-      de: 'German',
-      it: 'Italian',
-      ja: 'Japanese',
-      ko: 'Korean',
-      zh: 'Chinese',
-    };
-    return languages[code] || code;
   };
 
   return (
-    <div className="p-6 max-w-4xl mx-auto">
-      {/* Mode Toggle */}
-      <div className="flex gap-2 mb-6">
+    <div className="mx-auto flex h-full max-w-5xl flex-col p-4 md:p-5">
+      <div className="mb-4 flex gap-2">
         <button
-          onClick={() => setMode('translate')}
-          className={`flex-1 px-4 py-2 rounded-lg font-medium transition-colors ${
-            mode === 'translate'
-              ? 'bg-dex-purple-600 text-white'
-              : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
+          onClick={() => setAiMode('translate')}
+          className={`flex-1 rounded-xl px-4 py-2 text-sm font-semibold ${
+            aiMode === 'translate' ? 'bg-dex-purple-600 text-white' : 'bg-slate-100 dark:bg-slate-800'
           }`}
         >
           Traduzir
         </button>
         <button
-          onClick={() => setMode('rewrite')}
-          className={`flex-1 px-4 py-2 rounded-lg font-medium transition-colors ${
-            mode === 'rewrite'
-              ? 'bg-dex-purple-600 text-white'
-              : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
+          onClick={() => setAiMode('rewrite')}
+          className={`flex-1 rounded-xl px-4 py-2 text-sm font-semibold ${
+            aiMode === 'rewrite' ? 'bg-dex-purple-600 text-white' : 'bg-slate-100 dark:bg-slate-800'
           }`}
         >
           Reescrever
         </button>
       </div>
 
-      {!hasApiConfig && (
-        <div className="mb-6 p-4 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg">
-          <p className="text-sm text-yellow-800 dark:text-yellow-200">
-            Configure a API de IA nas Configurações para usar estas ferramentas.
-          </p>
-        </div>
-      )}
+      <p className="mb-4 text-xs text-slate-500 dark:text-slate-400">{aiProviderLabel(settings)}</p>
 
-      {/* Options */}
-      {mode === 'translate' ? (
-        <div className="mb-4">
-          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-            Idioma de destino
-          </label>
+      {aiMode === 'translate' ? (
+        <label className="mb-4 block text-sm">
+          <span className="mb-2 block font-medium">Idioma de destino</span>
           <select
             value={targetLanguage}
-            onChange={(e) => setTargetLanguage(e.target.value)}
-            className="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-gray-100"
+            onChange={(event) => setTargetLanguage(event.target.value)}
+            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 dark:border-slate-700 dark:bg-slate-900"
           >
-            <option value="en">Inglês</option>
-            <option value="pt">Português (Portugal)</option>
-            <option value="es">Espanhol</option>
-            <option value="fr">Francês</option>
-            <option value="de">Alemão</option>
-            <option value="it">Italiano</option>
-            <option value="ja">Japonês</option>
-            <option value="ko">Coreano</option>
-            <option value="zh">Chinês</option>
-          </select>
-        </div>
-      ) : (
-        <div className="mb-4">
-          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-            Estilo de escrita
-          </label>
-          <div className="grid grid-cols-2 gap-2">
-            {(['formal', 'casual', 'professional', 'creative'] as RewriteStyle[]).map((style) => (
-              <button
-                key={style}
-                onClick={() => setRewriteStyle(style)}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                  rewriteStyle === style
-                    ? 'bg-dex-purple-600 text-white'
-                    : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
-                }`}
-              >
-                {style === 'formal' && 'Formal'}
-                {style === 'casual' && 'Casual'}
-                {style === 'professional' && 'Profissional'}
-                {style === 'creative' && 'Criativo'}
-              </button>
+            {LANGUAGE_OPTIONS.map((language) => (
+              <option key={language.code} value={language.code}>
+                {language.label}
+              </option>
             ))}
-          </div>
+          </select>
+        </label>
+      ) : (
+        <div className="mb-4 grid grid-cols-2 gap-2 md:grid-cols-4">
+          {(['formal', 'casual', 'professional', 'creative'] as RewriteStyle[]).map((style) => (
+            <button
+              key={style}
+              onClick={() => setRewriteStyle(style)}
+              className={`rounded-xl px-3 py-2 text-sm ${
+                rewriteStyle === style ? 'bg-dex-cyan-500 text-slate-950' : 'bg-slate-100 dark:bg-slate-800'
+              }`}
+            >
+              {style === 'formal' && 'Formal'}
+              {style === 'casual' && 'Casual'}
+              {style === 'professional' && 'Profissional'}
+              {style === 'creative' && 'Criativo'}
+            </button>
+          ))}
         </div>
       )}
 
-      {/* Input/Output */}
-      <div className="grid grid-cols-2 gap-4">
-        <div>
-          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-            Texto de entrada
-          </label>
-          <textarea
-            value={inputText}
-            onChange={(e) => setInputText(e.target.value)}
-            placeholder="Digite ou cole o texto aqui..."
-            rows={12}
-            className="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-dex-purple-500"
-          />
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-            Resultado
-          </label>
-          <textarea
-            value={outputText}
-            readOnly
-            placeholder="O resultado aparecerá aqui..."
-            rows={12}
-            className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-gray-100 placeholder-gray-400"
-          />
-        </div>
+      <div className="grid min-h-0 flex-1 gap-4 md:grid-cols-2">
+        <textarea
+          data-search-input="ai"
+          value={inputText}
+          onChange={(event) => setInputText(event.target.value)}
+          onKeyDown={(event) => {
+            if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') void run();
+          }}
+          placeholder="Cole o texto aqui…"
+          className="min-h-[220px] rounded-2xl border border-slate-200 bg-white p-3 outline-none focus:ring-2 focus:ring-dex-purple-500 dark:border-slate-700 dark:bg-slate-900"
+        />
+        <textarea
+          value={outputText}
+          readOnly
+          placeholder="O resultado aparece aqui…"
+          className="min-h-[220px] rounded-2xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-900"
+        />
       </div>
 
-      {/* Action Button */}
+      {error && <p className="mt-3 text-sm text-rose-600 dark:text-rose-300">{error}</p>}
+
       <div className="mt-4 flex gap-2">
         <button
-          onClick={handleProcess}
-          disabled={loading || !hasApiConfig || !inputText.trim()}
-          className="flex-1 px-6 py-3 bg-dex-purple-600 text-white rounded-lg hover:bg-dex-purple-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium"
+          onClick={() => void run()}
+          disabled={loading || !inputText.trim()}
+          className="flex-1 rounded-xl bg-dex-purple-600 px-4 py-3 text-sm font-semibold text-white disabled:opacity-50"
         >
-          {loading ? 'Processando...' : mode === 'translate' ? 'Traduzir' : 'Reescrever'}
+          {loading ? 'A processar…' : aiMode === 'translate' ? 'Traduzir' : 'Reescrever'}
         </button>
         {outputText && (
           <button
-            onClick={() => navigator.clipboard.writeText(outputText)}
-            className="px-6 py-3 bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-gray-100 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors font-medium"
+            onClick={async () => {
+              await copyText(outputText);
+              await rememberClipboard(outputText);
+              showToast('Resultado copiado');
+            }}
+            className="rounded-xl bg-slate-200 px-4 py-3 text-sm font-semibold dark:bg-slate-700"
           >
             Copiar
           </button>

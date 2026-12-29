@@ -4,29 +4,25 @@ interface HotkeyConflictDialogProps {
   onChangeHotkey: () => void;
 }
 
-export default function HotkeyConflictDialog({ 
-  conflict, 
-  onClose, 
-  onChangeHotkey 
+export default function HotkeyConflictDialog({
+  conflict,
+  onClose,
+  onChangeHotkey,
 }: HotkeyConflictDialogProps) {
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-xl p-6 max-w-md w-full mx-4">
-        <h2 className="text-xl font-semibold mb-4 text-gray-900 dark:text-gray-100">
-          Conflito de Atalho
-        </h2>
-        <p className="text-gray-600 dark:text-gray-400 mb-6">
-          O atalho está em uso por outro aplicativo. Por favor, escolha um atalho diferente nas configurações.
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4">
+      <div className="w-full max-w-md rounded-2xl border border-white/10 bg-white p-6 shadow-2xl dark:bg-slate-900">
+        <h2 className="mb-3 text-xl font-semibold text-slate-900 dark:text-white">Conflito de atalho</h2>
+        <p className="mb-4 text-sm text-slate-600 dark:text-slate-300">
+          Este atalho já está a ser usado por outra aplicação. Escolha outra combinação nas definições.
         </p>
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded p-3 mb-6">
-          <p className="text-sm text-red-800 dark:text-red-200 font-mono">
-            {conflict}
-          </p>
+        <div className="mb-5 rounded-xl border border-rose-200 bg-rose-50 p-3 font-mono text-sm text-rose-800 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200">
+          {conflict}
         </div>
-        <div className="flex gap-3 justify-end">
+        <div className="flex justify-end gap-3">
           <button
             onClick={onClose}
-            className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100 transition-colors"
+            className="rounded-lg px-4 py-2 text-sm text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
           >
             Fechar
           </button>
@@ -35,9 +31,9 @@ export default function HotkeyConflictDialog({
               onClose();
               onChangeHotkey();
             }}
-            className="px-4 py-2 text-sm font-medium bg-dex-purple-600 text-white rounded hover:bg-dex-purple-700 transition-colors"
+            className="rounded-lg bg-dex-purple-600 px-4 py-2 text-sm font-medium text-white hover:bg-dex-purple-700"
           >
-            Alterar Atalho
+            Alterar atalho
           </button>
         </div>
       </div>
