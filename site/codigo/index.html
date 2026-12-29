@@ -1,55 +1,55 @@
 <!doctype html>
-<html lang="pt" data-theme="dark">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Open Source MIT · Dex</title>
-    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Outfit:wght@400;500;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="../assets/styles.css" />
-  </head>
-  <body>
-    <header class="nav">
-      <div class="wrap nav-inner">
-        <a class="brand" href="../"><img src="../assets/favicon.svg" alt="" /> Dex</a>
-        <div class="tools">
-          <button class="chip" data-lang-toggle>EN</button>
-          <button class="chip" data-theme-toggle data-i18n="themeLight">Claro</button>
-          <a class="chip btn-support" href="https://danielpro.dev/#apoiar" data-i18n="support">Apoiar</a>
-        </div>
-      </div>
-    </header>
-    <main class="wrap page-hero">
-      <div class="kicker">MIT · 2026</div>
-      <h1 data-i18n="ossTitle">100% Open Source, licença MIT.</h1>
-      <p class="lead" data-i18n="ossLead">Pode ler, alterar e redistribuir o Dex.</p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="/download/Dex-Setup.exe" download="Dex-Setup.exe" data-i18n="downloadWindows">Descarregar para Windows</a>
-        <a class="btn" href="https://github.com/danielcodemoz/dex/releases/latest" data-i18n="githubReleases">GitHub Releases</a>
-        <a class="btn" href="https://github.com/danielcodemoz/dex">github.com/danielcodemoz/dex</a>
-      </div>
-      <p class="download-meta">
-        <span data-i18n="downloadVersion">Versão</span>
-        <strong>v1.0.0</strong>
-        ·
-        <a href="https://github.com/danielcodemoz/dex/releases/latest">github.com/danielcodemoz/dex/releases/latest</a>
-      </p>
-      <pre class="card" style="margin:32px 0 64px; overflow:auto; font-family:'JetBrains Mono',monospace; font-size:13px; line-height:1.6">MIT License
-
-Copyright (c) 2026 Daniel Marcos
+<html lang="pt" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dex · Código aberto</title>
+  <meta name="description" content="Dex para Windows. Pesquisa imagens, traduz textos e faz cálculos com Ctrl + Alt + Space. Gratuito e de código aberto.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/dex.css">
+  <script src="../assets/dex.js" defer></script>
+  
+</head>
+<body>
+<header class="wrap">
+  <a class="brand" href="../"><img src="../assets/favicon.svg" alt="">Dex</a>
+  <nav id="nav">
+    <a href="../funcionalidades/" ><span data-en="Features">Funcionalidades</span></a>
+    <a href="../codigo/" aria-current="page"><span data-en="Code">Código</span></a>
+    <a href="https://github.com/danielcodemoz/dex">GitHub ↗</a>
+  </nav>
+  <div class="tools">
+    <button id="lang" data-pt-label="Mudar para inglês" data-en-label="Switch to Portuguese">PT</button>
+    <button id="theme" data-pt-label="Alternar tema" data-en-label="Toggle theme"><svg aria-hidden="true" class="i moon" viewBox="0 0 24 24"><path d="M21 13A9 9 0 0 1 11 3 9 9 0 1 0 21 13Z"/></svg><svg aria-hidden="true" class="i sun" viewBox="0 0 24 24"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0"/></svg></button>
+    <a class="support" href="https://danielpro.dev/#apoiar"><svg aria-hidden="true" class="i heart" viewBox="0 0 24 24"><path d="M12 21 3 12C-2 5 6-1 12 6C18-1 26 5 21 12Z"/></svg><span data-en="Support">Apoiar</span></a>
+    <button id="menu" aria-controls="nav" aria-expanded="false" aria-label="Menu"><svg aria-hidden="true" class="i menu" viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></svg><svg aria-hidden="true" class="i close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
+  </div>
+</header>
+<main>
+<section class="wrap intro"><h1><span data-en="Open source.">Código aberto.</span><br><em><span data-en="MIT licence.">Licença MIT.</span></em></h1>
+<p><span data-en="You can use, change and redistribute Dex. Keep the copyright notice and licence in copies.">Podes usar, alterar e redistribuir o Dex. Mantém o aviso de direitos de autor e a licença nas cópias.</span></p>
+<div class="actions"><a href="/download/Dex-Setup.exe" download="Dex-Setup.exe" class="primary"><svg aria-hidden="true" viewBox="0 0 22 22" width="19" height="19" fill="currentColor"><path d="M0 0h10v10H0zm12 0h10v10H12zM0 12h10v10H0zm12 0h10v10H12z"/></svg><span data-en="Download for free">Descarregar grátis</span></a><a href="https://github.com/danielcodemoz/dex">GitHub ↗</a><a href="https://github.com/danielcodemoz/dex/releases/latest">GitHub Releases ↗</a></div></section>
+<section class="wrap license"><h2>MIT License</h2><pre>Copyright (c) 2026 Daniel Marcos
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction...</pre>
-    </main>
-    <footer>
-      <div class="wrap footer-inner">
-        <a href="https://danielpro.dev">danielpro.dev</a>
-        <a href="https://github.com/danielcodemoz/dex">GitHub</a>
-      </div>
-    </footer>
-    <script src="../assets/app.js"></script>
-  </body>
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+</pre><a href="https://github.com/danielcodemoz/dex/blob/main/LICENSE"><span data-en="Read the licence on GitHub">Ver licença no GitHub</span> ↗</a></section>
+</main>
+<footer class="wrap"><a href="https://danielpro.dev"><span data-en="Made by">Desenvolvido por</span> <b>DanielPro</b></a><a href="https://danielpro.dev/#apoiar"><span data-en="Support">Apoiar</span></a><a href="https://github.com/danielcodemoz/dex">GitHub ↗</a></footer>
+</body>
 </html>
