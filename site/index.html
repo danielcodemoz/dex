@@ -1,135 +1,75 @@
 <!doctype html>
-<html lang="pt" data-theme="dark">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Dex — launcher Open Source</title>
-    <meta name="description" content="Dex é um launcher Open Source (MIT) com pesquisa legal de imagens, IA, calculadora e snippets." />
-    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Outfit:wght@400;500;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="assets/styles.css" />
-  </head>
-  <body>
-    <header class="nav">
-      <div class="wrap nav-inner">
-        <a class="brand" href="./"><img src="assets/favicon.svg" alt="" /> Dex</a>
-        <nav class="nav-links">
-          <a href="funcionalidades/" data-i18n="navFeatures">Funcionalidades</a>
-          <a href="codigo/" data-i18n="navOss">Código</a>
-          <a href="https://github.com/danielcodemoz/dex">GitHub</a>
-        </nav>
-        <div class="tools">
-          <button class="chip" data-lang-toggle>EN</button>
-          <button class="chip" data-theme-toggle data-i18n="themeLight">Claro</button>
-          <a class="chip btn-support" href="https://danielpro.dev/#apoiar" data-i18n="support">Apoiar</a>
-        </div>
+<html lang="pt" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dex · Três teclas. Um atalho.</title>
+  <meta name="description" content="Dex para Windows. Pesquisa imagens, traduz textos e faz cálculos com Ctrl + Alt + Space. Gratuito e de código aberto.">
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./assets/dex.css">
+  <script src="./assets/dex.js" defer></script>
+  <script src="./assets/demo.js" defer></script>
+</head>
+<body>
+<header class="wrap">
+  <a class="brand" href="./"><img src="./assets/favicon.svg" alt="">Dex</a>
+  <nav id="nav">
+    <a href="./funcionalidades/" ><span data-en="Features">Funcionalidades</span></a>
+    <a href="./codigo/" ><span data-en="Code">Código</span></a>
+    <a href="https://github.com/danielcodemoz/dex">GitHub ↗</a>
+  </nav>
+  <div class="tools">
+    <button id="lang" data-pt-label="Mudar para inglês" data-en-label="Switch to Portuguese">PT</button>
+    <button id="theme" data-pt-label="Alternar tema" data-en-label="Toggle theme"><svg aria-hidden="true" class="i moon" viewBox="0 0 24 24"><path d="M21 13A9 9 0 0 1 11 3 9 9 0 1 0 21 13Z"/></svg><svg aria-hidden="true" class="i sun" viewBox="0 0 24 24"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0"/></svg></button>
+    <a class="support" href="https://danielpro.dev/#apoiar"><svg aria-hidden="true" class="i heart" viewBox="0 0 24 24"><path d="M12 21 3 12C-2 5 6-1 12 6C18-1 26 5 21 12Z"/></svg><span data-en="Support">Apoiar</span></a>
+    <button id="menu" aria-controls="nav" aria-expanded="false" aria-label="Menu"><svg aria-hidden="true" class="i menu" viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></svg><svg aria-hidden="true" class="i close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
+  </div>
+</header>
+<main>
+<section class="wrap hero">
+  <div class="pitch">
+    <h1><span data-en="Three keys.">Três teclas.</span><br><em><span data-en="One shortcut.">Um atalho.</span></em></h1>
+    <p><span data-en="Open Dex to search for images, translate text and run calculations on Windows.">Abre o Dex para procurar imagens, traduzir textos e fazer cálculos no Windows.</span></p>
+    <div class="actions"><a href="/download/Dex-Setup.exe" download="Dex-Setup.exe" class="primary"><svg aria-hidden="true" viewBox="0 0 22 22" width="19" height="19" fill="currentColor"><path d="M0 0h10v10H0zm12 0h10v10H12zM0 12h10v10H0zm12 0h10v10H12z"/></svg><span data-en="Download for free">Descarregar grátis</span></a><button class="watch" data-launch><svg aria-hidden="true" class="i play" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M10 8l6 4-6 4z"/></svg><span data-en="See it in action">Ver em acção</span></button></div>
+    <div class="meta"><span data-en="Open source">Código aberto</span> · <a href="codigo/"><span data-en="MIT licence">Licença MIT</span></a> · <a href="https://github.com/danielcodemoz/dex/releases/latest">v1.0.0 ↗</a></div>
+  </div>
+  <button id="keys" data-launch data-pt-label="Premir Ctrl + Alt + Space e abrir a demonstração" data-en-label="Press Ctrl + Alt + Space to open the demo">
+   <span class="key ctrl"><img class="switch" alt="" src="./assets/ctrl-base.webp"><img class="cap" alt="" fetchpriority="high" src="./assets/ctrl.webp"></span>
+<span class="key alt"><img class="switch" alt="" src="./assets/ctrl-base.webp"><img class="cap" alt="" fetchpriority="high" src="./assets/alt.webp"></span>
+<span class="key space"><img class="switch" alt="" src="./assets/space-base.webp"><img class="cap" alt="" fetchpriority="high" src="./assets/space.webp"></span>
+  </button>
+</section><section id="demo" class="showcase wrap">
+  <div class="demo-head"><h2><span data-en="Try Dex">Experimenta o Dex</span></h2>
+  <button data-launch><svg aria-hidden="true" class="i expand" viewBox="0 0 24 24"><path d="M14 3h7v7M3 14v7h7M21 3l-7 7M3 21l7-7"/></svg><span data-en="Expand">Ampliar</span></button></div>
+  <div id="dock">
+    <div id="palette" role="region" aria-label="Demo">
+      <div class="search"><svg aria-hidden="true" class="i find" viewBox="0 0 24 24"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6"/></svg><input type="text" autocomplete="off" maxlength="100" spellcheck="false" value="Maputo" data-pt-label="Experimenta um comando" data-en-label="Try a command">
+        <button id="clear" data-pt-label="Limpar" data-en-label="Clear"><svg aria-hidden="true" class="i close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
+        <button class="shortcut" data-launch aria-label="Ctrl Alt Space"><kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>Space</kbd></button>
+        <button class="exit" data-close data-pt-label="Fechar" data-en-label="Close"><svg aria-hidden="true" class="i close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
       </div>
-    </header>
-
-    <main>
-      <section class="wrap hero">
-        <div>
-          <div class="kicker" data-i18n="kicker">Launcher Open Source · MIT</div>
-          <h1 data-i18n="title">O Dex abre o trabalho com um atalho.</h1>
-          <p class="lead" data-i18n="lead">Pesquisa federada e legal de imagens, tradução e reescrita com IA, calculadora, snippets e clipboard — tudo numa barra rápida, com licenças visíveis e chaves só nas definições locais.</p>
-          <div class="hero-actions">
-            <a class="btn btn-primary" href="/download/Dex-Setup.exe" download="Dex-Setup.exe" data-i18n="downloadWindows">Descarregar para Windows</a>
-            <a class="btn" href="https://github.com/danielcodemoz/dex/releases/latest" data-i18n="githubReleases">GitHub Releases</a>
-          </div>
-          <p class="download-meta">
-            <span data-i18n="downloadVersion">Versão</span>
-            <strong>v1.0.0</strong>
-            ·
-            <a href="https://github.com/danielcodemoz/dex/releases/latest">github.com/danielcodemoz/dex/releases/latest</a>
-          </p>
-        </div>
-        <div class="orb">
-          <svg class="art" viewBox="0 0 520 280" fill="none" aria-hidden="true">
-            <defs>
-              <linearGradient id="beam" x1="0" y1="0" x2="520" y2="280">
-                <stop stop-color="#8B5CF6"/>
-                <stop offset="1" stop-color="#22D3EE"/>
-              </linearGradient>
-            </defs>
-            <rect x="18" y="28" width="484" height="224" rx="28" fill="url(#beam)" opacity=".18"/>
-            <rect x="48" y="58" width="424" height="164" rx="22" stroke="url(#beam)" stroke-width="2"/>
-            <circle cx="86" cy="92" r="8" fill="#22D3EE"/>
-            <rect x="108" y="84" width="220" height="16" rx="8" fill="#8B5CF6" opacity=".7"/>
-            <rect x="72" y="124" width="376" height="18" rx="9" fill="#ffffff" opacity=".12"/>
-            <rect x="72" y="154" width="250" height="18" rx="9" fill="#22D3EE" opacity=".35"/>
-            <rect x="72" y="184" width="300" height="18" rx="9" fill="#8B5CF6" opacity=".28"/>
-          </svg>
-          <div class="demo" aria-live="polite">
-            <div class="demo-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
-            <div class="demo-input" data-demo-input></div>
-            <div class="demo-stage" data-demo-stage></div>
-          </div>
-        </div>
-      </section>
-
-      <section class="wrap section">
-        <h2 class="reveal" data-i18n="featuresTitle">Tudo o que o Dex faz, à vista.</h2>
-        <p class="lead reveal" data-i18n="featuresLead">Cada bloco abaixo corresponde a uma capacidade real da aplicação, pensada para uso diário sem dependências pagas.</p>
-        <div class="grid-3" style="margin-top:28px">
-          <article class="card reveal"><div class="icon-well">⌘</div><h3 data-i18n="f1t">Atalho global</h3><p data-i18n="f1d">Ctrl+Alt+Space mostra ou oculta o Dex.</p></article>
-          <article class="card reveal"><div class="icon-well">▣</div><h3 data-i18n="f2t">Imagens legais</h3><p data-i18n="f2d">Seis bancos oficiais, sem scraping.</p></article>
-          <article class="card reveal"><div class="icon-well">©</div><h3 data-i18n="f3t">Licença e atribuição</h3><p data-i18n="f3d">Licença visível em cada resultado.</p></article>
-          <article class="card reveal"><div class="icon-well">Aa</div><h3 data-i18n="f4t">IA gratuita</h3><p data-i18n="f4d">Traduzir e reescrever sem chave.</p></article>
-          <article class="card reveal"><div class="icon-well">∑</div><h3 data-i18n="f5t">Calculadora</h3><p data-i18n="f5d">Contas e conversões na barra.</p></article>
-          <article class="card reveal"><div class="icon-well">⌘V</div><h3 data-i18n="f6t">Snippets e clipboard</h3><p data-i18n="f6d">Modelos e histórico local.</p></article>
-        </div>
-      </section>
-
-      <section class="wrap section">
-        <h2 class="reveal" data-i18n="shotsTitle">Capturas reais da aplicação</h2>
-        <p class="lead reveal" data-i18n="shotsLead">Estas imagens foram capturadas a partir do frontend do Dex, com as vistas principais.</p>
-        <div class="grid-2" style="margin-top:28px">
-          <figure class="shot reveal"><img src="assets/shot-home.png" alt="Barra do launcher Dex" /></figure>
-          <figure class="shot reveal"><img src="assets/shot-images.png" alt="Pesquisa federada de imagens com licenças" /></figure>
-          <figure class="shot reveal"><img src="assets/shot-ai.png" alt="Tradução e reescrita com IA" /></figure>
-          <figure class="shot reveal"><img src="assets/shot-calc.png" alt="Calculadora do Dex" /></figure>
-          <figure class="shot reveal"><img src="assets/shot-settings.png" alt="Definições do Dex" /></figure>
-        </div>
-      </section>
-
-      <section class="wrap section">
-        <div class="oss reveal">
-          <div>
-            <h2 data-i18n="ossTitle">100% Open Source, licença MIT.</h2>
-            <p class="lead" data-i18n="ossLead">Pode ler, alterar e redistribuir o Dex. O instalador Windows está no website e as releases ficam no GitHub.</p>
-            <div class="hero-actions">
-              <a class="btn btn-primary" href="/download/Dex-Setup.exe" download="Dex-Setup.exe" data-i18n="downloadWindows">Descarregar para Windows</a>
-              <a class="btn" href="https://github.com/danielcodemoz/dex/releases/latest" data-i18n="githubReleases">GitHub Releases</a>
-              <a class="btn" href="codigo/">MIT</a>
-            </div>
-            <p class="download-meta">
-              <span data-i18n="downloadVersion">Versão</span>
-              <strong>v1.0.0</strong>
-              ·
-              <a href="https://github.com/danielcodemoz/dex/releases/latest">github.com/danielcodemoz/dex/releases/latest</a>
-            </p>
-          </div>
-          <svg viewBox="0 0 280 220" aria-hidden="true">
-            <rect x="20" y="24" width="240" height="172" rx="24" fill="none" stroke="#22D3EE" stroke-width="2"/>
-            <path d="M70 110h140M70 78h90M70 142h110" stroke="#8B5CF6" stroke-width="8" stroke-linecap="round"/>
-            <circle cx="214" cy="58" r="10" fill="#22D3EE"/>
-          </svg>
-        </div>
-      </section>
-    </main>
-
-    <footer>
-      <div class="wrap footer-inner">
-        <span data-i18n="footer">Dex é um projecto de Daniel Marcos.</span>
-        <span>
-          <a href="https://danielpro.dev">danielpro.dev</a> ·
-          <a href="https://danielpro.dev/#apoiar" data-i18n="support">Apoiar</a> ·
-          <a href="https://github.com/danielcodemoz/dex">GitHub</a>
-        </span>
-      </div>
-    </footer>
-    <script src="assets/app.js"></script>
-  </body>
+      <div class="modes"><button data-mode="photo" aria-pressed="true"><svg aria-hidden="true" class="i photo" viewBox="0 0 24 24"><path d="M3 3h18v18H3zM3 17l5-5 4 4 4-6 5 7M10 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0"/></svg><span data-en="Images">Imagens</span></button>
+<button data-mode="text" aria-pressed="false"><svg aria-hidden="true" class="i text" viewBox="0 0 24 24"><path d="M2 5h13M8 2v3M5 8q2 5 6 7M12 5Q10 14 3 17M12 21l5-12 5 12M14 17h6"/></svg><span data-en="Translate">Tradução</span></button>
+<button data-mode="calc" aria-pressed="false"><svg aria-hidden="true" class="i calc" viewBox="0 0 24 24"><path d="M3 7h8M7 3v8M15 7h7M4 15l6 6m0-6-6 6m11-5h7m-7 4h7"/></svg><span data-en="Calculate">Cálculo</span></button>
+<button data-mode="code" aria-pressed="false"><svg aria-hidden="true" class="i code" viewBox="0 0 24 24"><path d="M7 6l-6 6 6 6M17 6l6 6-6 6M14 3l-4 18"/></svg><span data-en="Snippets">Snippets</span></button>
+<button data-mode="copy" aria-pressed="false"><svg aria-hidden="true" class="i copy" viewBox="0 0 24 24"><path d="M8 8h13v13H8zM4 16H3V3h13v1"/></svg><span data-en="History">Histórico</span></button></div>
+      <div class="results"></div>
+      <div class="status"><small id="hint" aria-live="polite"></small><button id="copy"><svg aria-hidden="true" class="i copy" viewBox="0 0 24 24"><path d="M8 8h13v13H8zM4 16H3V3h13v1"/></svg><span></span></button></div>
+    </div>
+  </div>
+</section><dialog id="popup" aria-label="Dex"></dialog><section class="gallery wrap">
+  <div><h2><span data-en="Inside Dex">Por dentro do Dex</span></h2>
+  <p><span data-en="Explore actual screenshots from the app.">Explora as capturas reais da aplicação.</span></p>
+  <div class="choices"><button data-screen="home" aria-pressed="true"><span data-en="Home">Início</span></button>
+<button data-screen="images" aria-pressed="false"><span data-en="Images">Imagens</span></button>
+<button data-screen="ai" aria-pressed="false"><span data-en="AI">IA</span></button>
+<button data-screen="calc" aria-pressed="false"><span data-en="Calculator">Cálculo</span></button>
+<button data-screen="settings" aria-pressed="false"><span data-en="Settings">Definições</span></button></div></div>
+  <button class="screen" data-pt-label="Ampliar captura" data-en-label="Enlarge screenshot"><img loading="lazy" src="./assets/shot-home.png" alt="Dex"><svg aria-hidden="true" class="i expand" viewBox="0 0 24 24"><path d="M14 3h7v7M3 14v7h7M21 3l-7 7M3 21l7-7"/></svg></button>
+</section>
+<dialog id="viewer"><button data-close data-pt-label="Fechar" data-en-label="Close"><svg aria-hidden="true" class="i close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg></button><img alt="Dex"></dialog><section class="wrap final"><h2><span data-en="Dex is open source.">O Dex é de código aberto.</span></h2>
+  <div class="actions"><a href="/download/Dex-Setup.exe" download="Dex-Setup.exe" class="primary"><svg aria-hidden="true" viewBox="0 0 22 22" width="19" height="19" fill="currentColor"><path d="M0 0h10v10H0zm12 0h10v10H12zM0 12h10v10H0zm12 0h10v10H12z"/></svg><span data-en="Download for free">Descarregar grátis</span></a><a href="https://github.com/danielcodemoz/dex/releases/latest">GitHub Releases ↗</a></div></section>
+</main>
+<footer class="wrap"><a href="https://danielpro.dev"><span data-en="Made by">Desenvolvido por</span> <b>DanielPro</b></a><a href="https://danielpro.dev/#apoiar"><span data-en="Support">Apoiar</span></a><a href="https://github.com/danielcodemoz/dex">GitHub ↗</a></footer>
+</body>
 </html>
