@@ -1,0 +1,115 @@
+name: Package dex 1.0.1
+on:
+  push:
+    branches: [codex/build-dex-win-101]
+permissions:
+  contents: read
+jobs:
+  release-windows:
+    name: Build NSIS installer
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust build
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri -> target'
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test
+
+      - name: Verify Windows bundle configuration
+        run: node scripts/verify-windows-bundle.mjs
+
+      - name: Align app version with release tag
+        env:
+          VERSION: 1.0.1
+        run: node scripts/set-release-version.mjs
+
+      - name: Build NSIS installer
+        run: npm run tauri -- build --bundles nsis
+
+      - name: Prepare Dex-Setup.exe and SHA256SUMS.txt
+        env:
+          VERSION: 1.0.1
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          candidates=(src-tauri/target/release/bundle/nsis/*-setup.exe src-tauri/target/release/bundle/nsis/*setup.exe)
+          setup=""
+          for file in "${candidates[@]}"; do
+            if [ -f "$file" ]; then
+              setup="$file"
+              break
+            fi
+          done
+          if [ -z "$setup" ]; then
+            echo "NSIS installer not found under src-tauri/target/release/bundle/nsis"
+            find src-tauri/target/release/bundle -maxdepth 3 -type f || true
+            exit 1
+          fi
+          echo "Found installer: $setup"
+          mkdir -p release-assets
+          cp "$setup" release-assets/Dex-Setup.exe
+          cp "$setup" "release-assets/$(basename "$setup")"
+          (
+            cd release-assets
+            sha256sum Dex-Setup.exe "$(basename "$setup")" > SHA256SUMS.txt
+            cat SHA256SUMS.txt
+          )
+
+      - name: Keep a copy of the installer before publication
+        uses: actions/upload-artifact@v4
+        with:
+          name: Dex-windows-x64
+          path: release-assets/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Check installation on Windows
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem src-tauri/target/release/bundle/nsis/*.exe | Select-Object -First 1
+          $dest = Join-Path $env:RUNNER_TEMP 'ProductReview'
+          $p = Start-Process -FilePath $exe.FullName -ArgumentList '/S',"/D=$dest" -WindowStyle Hidden -PassThru -Wait
+          if ($p.ExitCode -ne 0) {throw "Setup result $($p.ExitCode)"}
+          $app = Get-ChildItem "$dest/*.exe" | Where-Object { $_.Name -notmatch 'uninstall' }
+          if (!($app | Where-Object { $_.VersionInfo.ProductVersion -like '1.0.1*' })) { $app.Name; throw "Version check" }
+          Write-Output 'Installed 1.0.1'
+  release:
+    needs: release-windows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Dex-windows-x64
+          path: installers
+      - name: Verify and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd installers
+          sha256sum -c SHA256SUMS.txt
+          gh release create v1.0.1 * --repo "$GITHUB_REPOSITORY" --target c0cf259e2f495da76a0ca99432ec9b435e807a17 --title "Dex v1.0.1" --notes "Instalador Windows x64 com a identidade do Dex." --latest
