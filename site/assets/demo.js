@@ -167,10 +167,27 @@ function switchMode(next){
 }
 for(const b of all('[data-mode]'))b.onclick=()=>switchMode(b.dataset.mode);
 copyButton.onclick=copySelection;
-input.oninput=show;
+function quickMode(next,value){
+  switchMode(next);
+  input.focus();
+  input.value=value;
+  show();
+  document.dispatchEvent(new CustomEvent('dex-command'));
+}
+input.oninput=()=>{
+  const command=input.value.match(/^\/(calc|text|traduz|foto|photo|code|copy)\s(.*)$/i);
+  if(!command)return show();
+  const name=command[1].toLowerCase();
+  quickMode(({foto:'photo',traduz:'text'})[name]||name,command[2]);
+};
 input.onfocus=()=>input.select();
 $('#clear').onclick=()=>{input.value='';show();input.focus()};
 palette.onkeydown=e=>{
+  if(e.altKey&&!e.ctrlKey&&!e.metaKey&&/^[1-5]$/.test(e.key)){
+    e.preventDefault();
+    quickMode(['photo','text','calc','code','copy'][Number(e.key)-1],'');
+    return;
+  }
   if(e.key==='Enter' && e.target===input){e.preventDefault();copySelection()}
   const step=({ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1})[e.key];
   const editing=e.target===input && input.selectionStart===input.selectionEnd;
