@@ -1,6 +1,6 @@
 [package]
 name = "dex"
-version = "1.0.0"
+version = "1.0.1"
 description = "Launcher leve - pesquisa de imagens, traduzir e reescrever"
 authors = ["Daniel Marcos"]
 license = "MIT"
